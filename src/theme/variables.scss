@@ -1,68 +1,103 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// Tema "Grouped pastello": base iOS (sfondo grigio raggruppato, card bianche)
+// con pastelli per cinture e categorie. Vedi docs/ per le proposte di design.
 
 :root {
-  --ion-background-color: #faf9fc;
-  --ion-background-color-rgb: 250, 249, 252;
-  --ion-text-color: #201f29;
-  --ion-text-color-rgb: 32, 31, 41;
+  --ion-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
-  --ion-toolbar-background: #ffffff;
-  --ion-tab-bar-background: #ffffff;
+  --ion-background-color: #f2f2f7;
+  --ion-background-color-rgb: 242, 242, 247;
+  --ion-text-color: #1c1c1e;
+  --ion-text-color-rgb: 28, 28, 30;
+
+  --ion-toolbar-background: #f2f2f7;
+  --ion-toolbar-border-color: transparent;
+  --ion-border-color: #e5e5ea;
   --ion-item-background: #ffffff;
   --ion-card-background: #ffffff;
 
-  --ion-color-primary: #6a3fb8;
-  --ion-color-primary-rgb: 106, 63, 184;
+  --ion-color-primary: #5b44e0;
+  --ion-color-primary-rgb: 91, 68, 224;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #5d379f;
-  --ion-color-primary-tint: #7952c2;
+  --ion-color-primary-shade: #503cc5;
+  --ion-color-primary-tint: #6b57e3;
 
   /* Token app */
-  --judo-purple: #6a3fb8;
-  --judo-purple-base: #6a3fb8;
-  --judo-green: #1f8f52;
-  --judo-red: #d93a35;
-  --judo-surface: #f1eef8;
-  --judo-border: #e4e1ec;
-  --judo-muted: #6b6980;
+  --judo-purple: #5b44e0;
+  --judo-purple-base: #5b44e0;
+  --judo-green: #1f8a52;
+  --judo-red: #e5334f;
+  --judo-surface: #ffffff;
+  --judo-border: #e5e5ea;
+  --judo-muted: #6e6e73;
+  --judo-fill: #e3e3e8;
+  --judo-chevron: #c4c4c9;
 
-  --judo-green-tint: rgba(31, 143, 82, .14);
-  --judo-red-tint: rgba(217, 58, 53, .14);
-  --judo-purple-tint: rgba(106, 63, 184, .2);
+  /* Pillole scure: barra delle sezioni e pulsanti principali */
+  --judo-ink: #1c1c1e;
+  --judo-on-ink: #ffffff;
+  --judo-on-ink-muted: #b9b5cc;
+
+  /* Pastelli */
+  --judo-lavender: #e7e0ff;
+  --judo-lavender-fg: #4a3f86;
+  --judo-lavender-strong: #6b4eff;
+  --judo-mint: #cff5e1;
+  --judo-mint-fg: #1d5b35;
+  --judo-peach: #ffe3cf;
+  --judo-peach-fg: #7a3a0c;
+  --judo-rose: #ffe4e8;
+
+  --judo-green-tint: rgba(31, 138, 82, .14);
+  --judo-red-tint: rgba(229, 51, 79, .14);
+  --judo-purple-tint: rgba(91, 68, 224, .14);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --ion-background-color: #141319;
-    --ion-background-color-rgb: 20, 19, 25;
-    --ion-text-color: #f0eef6;
-    --ion-text-color-rgb: 240, 238, 246;
+  // :root.ios / :root.md battono la palette dark.system.css di Ionic.
+  :root, :root.ios, :root.md {
+    --ion-border-color: #38383a;
+    --ion-background-color: #000000;
+    --ion-background-color-rgb: 0, 0, 0;
+    --ion-text-color: #f2f2f7;
+    --ion-text-color-rgb: 242, 242, 247;
 
-    --ion-toolbar-background: #141319;
-    --ion-tab-bar-background: #1b1a20;
-    --ion-item-background: #20202a;
-    --ion-card-background: #20202a;
+    --ion-toolbar-background: #000000;
+    --ion-item-background: #1c1c1e;
+    --ion-card-background: #1c1c1e;
 
-    --ion-color-primary: #8a5cd6;
-    --ion-color-primary-rgb: 138, 92, 214;
-    --ion-color-primary-contrast: #ffffff;
-    --ion-color-primary-contrast-rgb: 255, 255, 255;
-    --ion-color-primary-shade: #794fbc;
-    --ion-color-primary-tint: #966bda;
+    --ion-color-primary: #a594ff;
+    --ion-color-primary-rgb: 165, 148, 255;
+    --ion-color-primary-contrast: #000000;
+    --ion-color-primary-contrast-rgb: 0, 0, 0;
+    --ion-color-primary-shade: #9182e0;
+    --ion-color-primary-tint: #ae9fff;
 
-    /* Token app */
-    --judo-purple: #b98bff;
-    --judo-purple-base: #8a5cd6;
-    --judo-green: #4bd88a;
-    --judo-red: #ff6b64;
-    --judo-surface: #20202a;
-    --judo-border: #2c2b38;
-    --judo-muted: #8886a0;
+    --judo-purple: #a594ff;
+    --judo-purple-base: #7c66f0;
+    --judo-green: #4cd68a;
+    --judo-red: #ff6b7f;
+    --judo-surface: #1c1c1e;
+    --judo-border: #38383a;
+    --judo-muted: #98989f;
+    --judo-fill: #2c2c2e;
+    --judo-chevron: #5a5a5e;
 
-    --judo-green-tint: rgba(75, 216, 138, .14);
-    --judo-red-tint: rgba(255, 107, 100, .14);
-    --judo-purple-tint: rgba(138, 92, 214, .2);
+    --judo-ink: #2c2c2e;
+    --judo-on-ink: #ffffff;
+    --judo-on-ink-muted: #98989f;
+
+    --judo-lavender: #2e2650;
+    --judo-lavender-fg: #cfc4ff;
+    --judo-lavender-strong: #a594ff;
+    --judo-mint: #173a29;
+    --judo-mint-fg: #8ee3b4;
+    --judo-peach: #43281a;
+    --judo-peach-fg: #ffb98a;
+    --judo-rose: #46202a;
+
+    --judo-green-tint: rgba(76, 214, 138, .16);
+    --judo-red-tint: rgba(255, 107, 127, .16);
+    --judo-purple-tint: rgba(165, 148, 255, .18);
   }
 }

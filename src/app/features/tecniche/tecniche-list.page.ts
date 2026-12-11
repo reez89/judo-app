@@ -3,72 +3,111 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar,
-  IonList, IonItem, IonLabel
+  IonList, IonItem, IonLabel, IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { checkmarkCircle } from 'ionicons/icons';
 import { ContentService } from '../../core/services/content.service';
+import { BeltProgressService } from '../../core/services/belt-progress.service';
 import { filterTechniques } from '../../core/services/technique-filter';
-import { Categoria, Cintura } from '../../core/models/technique.model';
-import { CategoryChipComponent } from '../../shared/category-chip/category-chip.component';
+import { CINTURE, CINTURA_LABEL, Categoria, Cintura, Technique } from '../../core/models/technique.model';
+
+export interface SezioneCintura {
+  cintura: Cintura;
+  label: string;
+  tecniche: Technique[];
+  studiate: number;
+}
+
+/** Raggruppa le tecniche per cintura, nell'ordine dei gradi; omette le cinture vuote. */
+export function raggruppaPerCintura(list: Technique[], isStudied: (id: string) => boolean): SezioneCintura[] {
+  return CINTURE
+    .map(cintura => {
+      const tecniche = list.filter(t => t.cintura === cintura);
+      return {
+        cintura,
+        label: CINTURA_LABEL[cintura],
+        tecniche,
+        studiate: tecniche.filter(t => isStudied(t.id)).length
+      };
+    })
+    .filter(s => s.tecniche.length > 0);
+}
 
 @Component({
   selector: 'app-tecniche-list',
   standalone: true,
   imports: [
     RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar,
-    IonList, IonItem, IonLabel, CategoryChipComponent
+    IonList, IonItem, IonLabel, IonIcon
   ],
   template: `
-    <ion-header><ion-toolbar><ion-title><span class="judo-kanji" aria-hidden="true">柔道</span> Tecniche</ion-title></ion-toolbar></ion-header>
-    <ion-content>
-      <ion-searchbar placeholder="Cerca tecnica…" (ionInput)="setQuery($any($event).target.value)"></ion-searchbar>
-      <div class="filters" role="group" aria-label="Filtra per categoria">
-        <button type="button" class="chip" [class.on]="!categoria()" [attr.aria-pressed]="!categoria() ? 'true' : 'false'" (click)="setCategoria(null)">Tutte</button>
-        <button type="button" class="chip" [class.on]="categoria()==='nage-waza'" [attr.aria-pressed]="categoria()==='nage-waza' ? 'true' : 'false'" (click)="setCategoria('nage-waza')">Nage-waza</button>
-        <button type="button" class="chip" [class.on]="categoria()==='katame-waza'" [attr.aria-pressed]="categoria()==='katame-waza' ? 'true' : 'false'" (click)="setCategoria('katame-waza')">Katame-waza</button>
+    <ion-header [translucent]="true"><ion-toolbar><ion-title>Tecniche</ion-title></ion-toolbar></ion-header>
+    <ion-content [fullscreen]="true">
+      <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Tecniche</ion-title></ion-toolbar></ion-header>
+
+      <ion-searchbar class="judo-searchbar" [placeholder]="'Cerca tra ' + all().length + ' tecniche'" (ionInput)="setQuery($any($event).target.value)"></ion-searchbar>
+
+      <div class="judo-segmented" role="group" aria-label="Filtra per categoria">
+        <button type="button" [attr.aria-pressed]="!categoria() ? 'true' : 'false'" (click)="setCategoria(null)">Tutte</button>
+        <button type="button" [attr.aria-pressed]="categoria()==='nage-waza' ? 'true' : 'false'" (click)="setCategoria('nage-waza')">Nage-waza</button>
+        <button type="button" [attr.aria-pressed]="categoria()==='katame-waza' ? 'true' : 'false'" (click)="setCategoria('katame-waza')">Katame-waza</button>
       </div>
-      <div class="filters" role="group" aria-label="Filtra per cintura">
-        <button type="button" class="chip" [class.on]="!cintura()" [attr.aria-pressed]="!cintura() ? 'true' : 'false'" (click)="setCintura(null)">Ogni cintura</button>
-        @for (c of cinture; track c) {
-          <button type="button" class="chip" [class.on]="cintura()===c" [attr.aria-pressed]="cintura()===c ? 'true' : 'false'" (click)="setCintura(c)">{{ c }}</button>
-        }
-      </div>
-      <ion-list>
-        @for (t of risultati(); track t.id) {
-          <ion-item [routerLink]="['/tabs/tecniche', t.id]" detail>
-            <ion-label>
-              <h2>{{ t.nomeGiapponese }}</h2>
-              <p class="judo-muted">{{ t.nomeItaliano }}</p>
-            </ion-label>
-            <app-category-chip slot="end" [categoria]="t.categoria"></app-category-chip>
-          </ion-item>
-        }
-        @empty { <ion-item lines="none"><ion-label class="judo-muted">Nessuna tecnica trovata.</ion-label></ion-item> }
-      </ion-list>
+
+      @for (s of sezioni(); track s.cintura) {
+        <section [class]="'belt-' + s.cintura" [attr.aria-label]="'Cintura ' + s.label">
+          <div class="judo-section-head">
+            <span class="belt-stripe" aria-hidden="true"></span>
+            <h2>Cintura {{ s.label.toLowerCase() }}</h2>
+            <span class="count">{{ s.studiate }} di {{ s.tecniche.length }}</span>
+          </div>
+          <ion-list [inset]="true" lines="inset" class="judo-group">
+            @for (t of s.tecniche; track t.id) {
+              <ion-item [routerLink]="['/tabs/tecniche', t.id]" [detail]="!progress.isStudied(t.id)">
+                <div slot="start" class="judo-tile" aria-hidden="true">{{ t.categoria === 'nage-waza' ? '投' : '固' }}</div>
+                <ion-label>
+                  <h2>{{ t.nomeGiapponese }}</h2>
+                  <p>{{ t.nomeItaliano }}</p>
+                </ion-label>
+                @if (progress.isStudied(t.id)) {
+                  <ion-icon slot="end" name="checkmark-circle" class="studiata" aria-label="Studiata" role="img"></ion-icon>
+                }
+              </ion-item>
+            }
+          </ion-list>
+        </section>
+      } @empty {
+        <p class="vuoto judo-muted">Nessuna tecnica trovata.</p>
+      }
     </ion-content>
   `,
   styles: [`
-    .filters{ display:flex; gap:8px; padding:8px 16px; flex-wrap:wrap; }
-    .chip{ font-size:.75rem; font-weight:700; padding:6px 12px; border-radius:999px; text-transform:capitalize;
-      background: var(--judo-surface); color: var(--judo-muted); border:1px solid var(--judo-border);
-      appearance:none; -webkit-appearance:none; font-family:inherit; cursor:pointer; }
-    .chip.on{ background: var(--judo-purple-base); color:#fff; border-color: var(--judo-purple-base); }
-    .chip:focus-visible{ outline:2px solid var(--judo-purple); outline-offset:2px; }
+    .judo-segmented{ margin-bottom: 4px; }
+    ion-icon.studiata{ color: var(--judo-green); font-size: 24px; }
+    .vuoto{ text-align:center; margin-top: 40px; }
   `]
 })
 export class TecnicheListPage {
   private content = inject(ContentService);
-  private all = toSignal(this.content.getTechniques(), { initialValue: [] });
+  protected progress = inject(BeltProgressService);
+  protected all = toSignal(this.content.getTechniques(), { initialValue: [] as Technique[] });
+
+  constructor() {
+    addIcons({ 'checkmark-circle': checkmarkCircle });
+  }
 
   private query = signal('');
   categoria = signal<Categoria | null>(null);
-  cintura = signal<Cintura | null>(null);
-  readonly cinture: Cintura[] = ['bianca', 'gialla', 'arancione', 'verde', 'blu', 'marrone'];
 
   risultati = computed(() => filterTechniques(this.all(), {
-    query: this.query(), categoria: this.categoria(), cintura: this.cintura()
+    query: this.query(), categoria: this.categoria()
   }));
+
+  sezioni = computed(() => {
+    this.progress.studiedTechniqueIds(); // ricalcola i conteggi quando cambiano le studiate
+    return raggruppaPerCintura(this.risultati(), id => this.progress.isStudied(id));
+  });
 
   setQuery(v: string) { this.query.set(v ?? ''); }
   setCategoria(c: Categoria | null) { this.categoria.set(c); }
-  setCintura(c: Cintura | null) { this.cintura.set(c); }
 }

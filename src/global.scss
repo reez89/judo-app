@@ -36,7 +36,97 @@
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
 
-/* Tema Ink: dark mode fisso e deliberato (vedi src/theme/variables.scss) */
+/* Tema "Grouped pastello" (token in src/theme/variables.scss) */
 body { background: var(--ion-background-color); color: var(--ion-text-color); }
-.judo-kanji { font-family: "Iowan Old Style", Palatino, Georgia, serif; color: var(--judo-purple); }
 .judo-muted { color: var(--judo-muted); }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Pastelli per cintura: bg = card/tile, fg = testo su bg, stripe = colore pieno */
+.belt-bianca    { --belt-bg: #f2f2f4; --belt-fg: #48484a; --belt-stripe: #ffffff; --belt-stripe-border: #c7c7cc; }
+.belt-gialla    { --belt-bg: #fff0b3; --belt-fg: #5c4700; --belt-stripe: #f2c230; }
+.belt-arancione { --belt-bg: #ffe3cf; --belt-fg: #7a3a0c; --belt-stripe: #f08a3c; }
+.belt-verde     { --belt-bg: #cff5e1; --belt-fg: #1d5b35; --belt-stripe: #4fae74; }
+.belt-blu       { --belt-bg: #d8ebff; --belt-fg: #1f4a8a; --belt-stripe: #3d7be0; }
+.belt-marrone   { --belt-bg: #eadbcd; --belt-fg: #5e3b22; --belt-stripe: #8a5a3b; }
+
+@media (prefers-color-scheme: dark) {
+  .belt-bianca    { --belt-bg: #2c2c2e; --belt-fg: #e5e5ea; --belt-stripe: #f2f2f7; --belt-stripe-border: transparent; }
+  .belt-gialla    { --belt-bg: #3d3413; --belt-fg: #ffe07a; }
+  .belt-arancione { --belt-bg: #43281a; --belt-fg: #ffb98a; }
+  .belt-verde     { --belt-bg: #173a29; --belt-fg: #8ee3b4; }
+  .belt-blu       { --belt-bg: #172c47; --belt-fg: #9cc5ff; }
+  .belt-marrone   { --belt-bg: #33261c; --belt-fg: #e0c2a8; }
+}
+
+.belt-stripe {
+  display: inline-block; flex: none; width: 34px; height: 12px; border-radius: 6px;
+  background: var(--belt-stripe); box-sizing: border-box;
+  border: 1.5px solid var(--belt-stripe-border, transparent);
+}
+
+/* Tessera quadrata a sinistra delle righe (投 / 固 / 形) */
+.judo-tile {
+  flex: none; width: 42px; height: 42px; border-radius: 13px; margin: 8px 12px 8px 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700;
+  background: var(--belt-bg, var(--judo-lavender)); color: var(--belt-fg, var(--judo-lavender-fg));
+}
+
+/* Liste raggruppate in card arrotondate */
+ion-list.list-inset.judo-group { margin: 0 16px; border-radius: 22px; }
+ion-list.judo-group ion-item { --padding-start: 16px; --inner-padding-end: 16px; --min-height: 64px; }
+ion-list.judo-group ion-item h2 { font-size: 17px; font-weight: 600; margin: 0 0 1px; }
+ion-list.judo-group ion-item p { font-size: 14px; color: var(--judo-muted); margin: 0; }
+
+.judo-section-head {
+  display: flex; align-items: center; gap: 8px; padding: 0 20px; margin: 22px 0 8px;
+  h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; flex: 1; }
+  .count { font-size: 15px; color: var(--judo-muted); }
+}
+
+/* Controllo segmentato stile iOS fatto di veri bottoni (aria-pressed) */
+.judo-segmented {
+  display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px;
+  margin: 0 16px; padding: 2px; border-radius: 10px; background: var(--judo-fill);
+  button {
+    height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--ion-text-color);
+    font: 500 13px var(--ion-font-family); cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--judo-surface); font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, .1); }
+  button:focus-visible { outline: 2px solid var(--judo-purple); outline-offset: 2px; }
+}
+
+.judo-searchbar { padding: 4px 8px 12px; }
+
+/* Chip pastello */
+.judo-chip {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 14px;
+  font-size: 13px; font-weight: 600;
+  background: var(--belt-bg, var(--judo-lavender)); color: var(--belt-fg, var(--judo-lavender-fg));
+}
+
+/* Card pastello generica */
+.judo-card { background: var(--judo-surface); border-radius: 22px; padding: 16px; }
+
+/* Pillola scura principale (Continua, Segna come studiata) */
+.judo-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 18px; border-radius: 22px; border: 0;
+  background: var(--judo-ink); color: var(--judo-on-ink);
+  font: 700 15px var(--ion-font-family); text-decoration: none; cursor: pointer;
+}
+.judo-pill:focus-visible { outline: 2px solid var(--judo-purple); outline-offset: 3px; }
+
+/* Barra d'azione fluttuante in fondo alle schede */
+.judo-fab-bar {
+  position: absolute; left: 16px; right: 16px;
+  bottom: calc(20px + var(--ion-safe-area-bottom, 0px));
+  .judo-pill { width: 100%; height: 58px; border-radius: 29px; font-size: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+}
+
+/* Spazio per la barra delle sezioni e i pulsanti fluttuanti */
+app-tabs ion-content, app-tabs ion-content.ion-padding { --padding-bottom: calc(110px + var(--ion-safe-area-bottom, 0px)); }

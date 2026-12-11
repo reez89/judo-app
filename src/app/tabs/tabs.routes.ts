@@ -41,6 +41,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../features/cinture/belt-grade-detail.page').then((m) => m.BeltGradeDetailPage),
       },
+      // La scheda tecnica vive anche dentro Preferiti e Cinture: aprirla da lì
+      // non cambia sezione, così "indietro" torna dove eri.
+      {
+        path: 'preferiti/:id',
+        loadComponent: () =>
+          import('../features/tecniche/tecnica-detail.page').then((m) => m.TecnicaDetailPage),
+      },
+      {
+        path: 'cinture/:gradeId/tecnica/:id',
+        loadComponent: () =>
+          import('../features/tecniche/tecnica-detail.page').then((m) => m.TecnicaDetailPage),
+      },
       {
         path: '',
         redirectTo: '/tabs/tecniche',

@@ -21,7 +21,7 @@ import { CINTURA_LABEL } from '../../core/models/technique.model';
       @if (preferite().length > 0) {
         <ion-list [inset]="true" lines="inset" class="judo-group">
           @for (t of preferite(); track t.id) {
-            <ion-item [routerLink]="['/tabs/tecniche', t.id]" detail [class]="'belt-' + t.cintura">
+            <ion-item [routerLink]="['/tabs/preferiti', t.id]" detail [class]="'belt-' + t.cintura">
               <div slot="start" class="judo-tile" aria-hidden="true">{{ t.categoria === 'nage-waza' ? '投' : '固' }}</div>
               <ion-label>
                 <h2>{{ t.nomeGiapponese }}</h2>

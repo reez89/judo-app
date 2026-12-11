@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { TecnicaDetailPage, kanjiDaDidascalia } from './tecnica-detail.page';
+import { TecnicaDetailPage, kanjiDaDidascalia, ritornoDa } from './tecnica-detail.page';
 import { ContentService } from '../../core/services/content.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { BeltProgressService } from '../../core/services/belt-progress.service';
@@ -120,5 +120,21 @@ describe('kanjiDaDidascalia', () => {
     expect(kanjiDaDidascalia(base)).toBe('');
     expect(kanjiDaDidascalia({ ...base, media: [{ tipo: 'video', src: 'x.mp4', didascalia: 'O-soto-gari' }] })).toBe('');
     expect(kanjiDaDidascalia(undefined)).toBe('');
+  });
+});
+
+describe('ritornoDa', () => {
+  it('dalla scheda aperta da un grado torna a quel grado', () => {
+    expect(ritornoDa('/tabs/cinture/kyu-4/tecnica/kouchi-gari')).toEqual({ href: '/tabs/cinture/kyu-4', testo: 'Cinture' });
+  });
+  it('dalla scheda aperta dai preferiti torna ai preferiti', () => {
+    expect(ritornoDa('/tabs/preferiti/osoto-gari')).toEqual({ href: '/tabs/preferiti', testo: 'Preferiti' });
+  });
+  it('dalla lista Tecniche (o da un url sconosciuto) torna a Tecniche', () => {
+    expect(ritornoDa('/tabs/tecniche/osoto-gari')).toEqual({ href: '/tabs/tecniche', testo: 'Tecniche' });
+    expect(ritornoDa('/')).toEqual({ href: '/tabs/tecniche', testo: 'Tecniche' });
+  });
+  it('ignora query e frammento', () => {
+    expect(ritornoDa('/tabs/preferiti/osoto-gari?x=1#y').href).toBe('/tabs/preferiti');
   });
 });

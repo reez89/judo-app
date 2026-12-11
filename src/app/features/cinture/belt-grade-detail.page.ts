@@ -62,7 +62,7 @@ interface ResolvedSection {
             @if (s.techniques.length > 0) {
               <ion-list [inset]="true" lines="inset" class="judo-group">
                 @for (t of s.techniques; track t.id) {
-                  <ion-item [routerLink]="['/tabs/tecniche', t.id]" detail>
+                  <ion-item [routerLink]="['/tabs/cinture', g.id, 'tecnica', t.id]" detail>
                     <ion-label>{{ t.nomeGiapponese }}</ion-label>
                     <button
                       type="button"

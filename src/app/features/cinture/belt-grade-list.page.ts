@@ -42,7 +42,7 @@ import { CINTURA_LABEL, Technique } from '../../core/models/technique.model';
           <div class="row">
             @if (p.next; as n) {
               <span class="next">Prossima: <b>{{ n.nomeGiapponese }}</b></span>
-              <a class="judo-pill" [routerLink]="['/tabs/tecniche', n.id]">Continua <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+              <a class="judo-pill" [routerLink]="['/tabs/cinture', p.grade.id, 'tecnica', n.id]">Continua <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
             } @else {
               <span class="next">Hai studiato tutto il programma. Complimenti!</span>
             }

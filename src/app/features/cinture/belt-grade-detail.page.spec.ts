@@ -101,7 +101,7 @@ describe('BeltGradeDetailPage', () => {
     expect(bannerIdx).toBeLessThan(competenzeIdx);
   });
 
-  it('nel tab Tecniche renderizza un ion-item con routerLink verso la tecnica risolta', () => {
+  it('nel tab Tecniche il link alla tecnica resta nella sezione Cinture (indietro torna al grado)', () => {
     fixture.detectChanges();
     httpMock.expectOne('assets/data/belt-grades.json').flush([GRADE]);
     httpMock.expectOne('assets/data/techniques.json').flush(TECHNIQUES);
@@ -114,7 +114,7 @@ describe('BeltGradeDetailPage', () => {
       .map(de => de.injector.get(RouterLink));
     const tomoeLink = linkDirectives.find(dir => {
       const tree = dir.urlTree;
-      return tree !== null && router.serializeUrl(tree) === '/tabs/tecniche/tomoe-nage';
+      return tree !== null && router.serializeUrl(tree) === '/tabs/cinture/kyu-3/tecnica/tomoe-nage';
     });
     expect(tomoeLink).toBeTruthy();
   });

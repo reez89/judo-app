@@ -86,5 +86,7 @@ describe('BeltGradeListPage', () => {
     expect(card.textContent).toContain('Verso la cintura arancione');
     expect(card.textContent).toContain('Harai-goshi');
     expect(card.querySelectorAll('.segments span.on').length).toBe(1);
+    // "Continua" resta nella sezione Cinture: indietro torna qui, non alla lista Tecniche.
+    expect(card.querySelector('a.judo-pill')!.getAttribute('href')).toBe('/tabs/cinture/kyu-4/tecnica/harai-goshi');
   });
 });

@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonContent, IonButtons, IonBackButton,
   IonButton, IonIcon
@@ -22,7 +22,20 @@ export function kanjiDaDidascalia(t: Technique | undefined): string {
   return /[぀-ヿ一-鿿]/.test(primo) ? primo : '';
 }
 
-const TINTE_PASSI = ['passo-lavanda', 'passo-menta', 'passo-pesca'];
+/**
+ * Dove porta "indietro" se la scheda è stata aperta direttamente (deep link).
+ * La scheda esiste in tre sezioni: Tecniche, Preferiti e dentro un grado di Cinture;
+ * restando nella sezione di partenza, la cronologia della sezione non cambia.
+ */
+export function ritornoDa(url: string): { href: string; testo: string } {
+  const path = url.split(/[?#]/)[0];
+  const grado = /^\/tabs\/cinture\/([^/]+)\/tecnica\//.exec(path);
+  if (grado) return { href: `/tabs/cinture/${grado[1]}`, testo: 'Cinture' };
+  if (path.startsWith('/tabs/preferiti/')) return { href: '/tabs/preferiti', testo: 'Preferiti' };
+  return { href: '/tabs/tecniche', testo: 'Tecniche' };
+}
+
+const TINTE_PASSI =['passo-lavanda', 'passo-menta', 'passo-pesca'];
 
 @Component({
   selector: 'app-tecnica-detail',
@@ -33,7 +46,7 @@ const TINTE_PASSI = ['passo-lavanda', 'passo-menta', 'passo-pesca'];
   ],
   template: `
     <ion-header [translucent]="true"><ion-toolbar>
-      <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tecniche" text="Tecniche"></ion-back-button></ion-buttons>
+      <ion-buttons slot="start"><ion-back-button [defaultHref]="indietro.href" [text]="indietro.testo"></ion-back-button></ion-buttons>
       <ion-buttons slot="end">
         <ion-button
           class="fav-btn"
@@ -105,6 +118,7 @@ export class TecnicaDetailPage {
   private favorites = inject(FavoritesService);
   private progress = inject(BeltProgressService);
   private id = this.route.snapshot.paramMap.get('id') ?? '';
+  readonly indietro = ritornoDa(inject(Router).url);
 
   constructor() {
     addIcons({ heart, 'heart-outline': heartOutline, checkmark });

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Judo App</string>
+    <string name="title_activity_main">Judo App</string>
+    <string name="package_name">com.nicolarizzi.judoapp</string>
+    <string name="custom_url_scheme">com.nicolarizzi.judoapp</string>
+</resources>

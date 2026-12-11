@@ -42,4 +42,24 @@ describe('FavoritesService', () => {
     await service.load();
     expect(service.isFavorite('seoi')).toBeTrue();
   });
+
+  it('load con dato corrotto non fallisce e parte vuoto', async () => {
+    await storage.set('favorites', '{corrotto');
+    await expectAsync(service.load()).toBeResolved();
+    expect(service.favorites()).toEqual([]);
+  });
+
+  it('load con storage che fallisce non rifiuta', async () => {
+    spyOn(console, 'error');
+    spyOn(storage, 'get').and.rejectWith(new Error('boom'));
+    await expectAsync(service.load()).toBeResolved();
+    expect(service.favorites()).toEqual([]);
+  });
+
+  it('toggle con salvataggio fallito non rifiuta e ripristina lo stato', async () => {
+    spyOn(console, 'error');
+    spyOn(storage, 'set').and.rejectWith(new Error('boom'));
+    await expectAsync(service.toggle('osoto-gari')).toBeResolved();
+    expect(service.isFavorite('osoto-gari')).toBeFalse();
+  });
 });

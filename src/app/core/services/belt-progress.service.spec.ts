@@ -54,6 +54,29 @@ describe('BeltProgressService', () => {
     expect(service.isStudied('seoi-nage')).toBeTrue();
   });
 
+  it('load con tecniche studiate corrotte non fallisce e mantiene la cintura', async () => {
+    await storage.set('belt-current-grade', 'kyu-3');
+    await storage.set('belt-studied-techniques', 'non-json');
+    await expectAsync(service.load()).toBeResolved();
+    expect(service.currentGradeId()).toBe('kyu-3');
+    expect(service.studiedTechniqueIds()).toEqual([]);
+  });
+
+  it('toggleStudied con salvataggio fallito non rifiuta e ripristina lo stato', async () => {
+    spyOn(console, 'error');
+    spyOn(storage, 'set').and.rejectWith(new Error('boom'));
+    await expectAsync(service.toggleStudied('osoto-gari')).toBeResolved();
+    expect(service.isStudied('osoto-gari')).toBeFalse();
+  });
+
+  it('setCurrentGrade con salvataggio fallito non rifiuta e ripristina la cintura precedente', async () => {
+    await service.setCurrentGrade('kyu-5');
+    spyOn(console, 'error');
+    spyOn(storage, 'set').and.rejectWith(new Error('boom'));
+    await expectAsync(service.setCurrentGrade('kyu-4')).toBeResolved();
+    expect(service.currentGradeId()).toBe('kyu-5');
+  });
+
   it('statusFor: earned per order minore, current per order uguale, upcoming per order maggiore', async () => {
     await service.setCurrentGrade('kyu-4'); // order 3
     const earned: BeltGrade = { ...kyu4, id: 'kyu-5', order: 2 };

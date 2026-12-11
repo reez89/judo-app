@@ -1,9 +1,13 @@
 import { Component, Input, OnChanges, inject, signal } from '@angular/core';
 import { IonIcon, ToastController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { playCircle } from 'ionicons/icons';
+import { play } from 'ionicons/icons';
 import { MediaItem } from '../../core/models/media.model';
 
+/**
+ * Card media: immagine (o area pastello) con pulsante play al centro.
+ * Il colore di fondo arriva dal contenitore tramite --belt-bg / --media-bg.
+ */
 @Component({
   selector: 'app-media',
   standalone: true,
@@ -13,41 +17,61 @@ import { MediaItem } from '../../core/models/media.model';
       <div class="media">
         @if (showingVideo(); as v) {
           <video [src]="v.src" controls playsinline autoplay preload="metadata" (error)="onVideoError()"></video>
-        } @else if (primary; as p) {
-          <img [src]="p.src" [alt]="p.didascalia || altFallback" />
+        } @else {
+          @if (primary; as p) {
+            <img [src]="p.src" [alt]="p.didascalia || altFallback" [class.placeholder]="p.tipo === 'placeholder'" />
+          }
+          @if (kanji && !hasPhoto) {
+            <span class="kanji" aria-hidden="true">{{ kanji }}</span>
+          }
+          @if ((primary || videoItem) && (!youtubeItem || videoItem)) {
+            <button class="play-btn" type="button" [attr.aria-label]="'Riproduci video' + (altFallback ? ' di ' + altFallback : '')" (click)="onPlayClick()">
+              <ion-icon aria-hidden="true" name="play"></ion-icon>
+            </button>
+          }
+          @if (videoItem && !hasPhoto) {
+            <span class="provider" aria-hidden="true">Video · {{ videoItem.provider || 'Kodokan' }}</span>
+          }
         }
       </div>
-      @if (!showingVideo() && (primary || videoItem) && (!youtubeItem || videoItem)) {
-        <button class="play-btn" type="button" (click)="onPlayClick()">
-          <ion-icon aria-hidden="true" name="play-circle"></ion-icon>
-          <span>Video</span>
-        </button>
-      }
       @if (videoFailed()) {
-        <p role="status">Il video non è disponibile sul dispositivo. Puoi aprirlo su YouTube.</p>
+        <p role="status" class="status">Il video non è disponibile sul dispositivo. Puoi aprirlo su YouTube.</p>
       }
       @if (sourceUrl; as url) {
         <a class="source-link" [href]="url" target="_blank" rel="noopener noreferrer">
-          {{ videoItem ? 'Fonte: KODOKAN · YouTube' : 'Guarda su YouTube · KODOKAN' }}
+          {{ videoItem ? 'Fonte: Kodokan · YouTube' : 'Guarda su YouTube · Kodokan' }}
         </a>
       }
     </div>
   `,
   styles: [`
     .media-wrap{ display:flex; flex-direction:column; }
-    .media{ border-radius:16px; overflow:hidden; background: var(--judo-surface); }
+    .media{ position:relative; min-height:170px; border-radius:26px; overflow:hidden;
+      background: var(--media-bg, var(--belt-bg, var(--judo-lavender)));
+      display:flex; align-items:center; justify-content:center; }
     img, video{ width:100%; display:block; }
-    .play-btn{ align-self:flex-start; margin-top:8px; display:flex; align-items:center; gap:6px;
-      background: var(--judo-surface); border:1px solid var(--judo-border); border-radius:999px;
-      padding:6px 12px; color: var(--judo-purple); font-size:.8125rem; font-weight:700; }
-    .play-btn ion-icon{ font-size:1.125rem; }
-    .source-link{ align-self:flex-start; margin-top:8px; font-size:.8125rem; color:var(--judo-purple); }
+    img:not(.placeholder){ max-height:260px; object-fit:contain; background:#fff; }
+    img.placeholder{ position:absolute; inset:0; height:100%; object-fit:cover; opacity:.35; mix-blend-mode:multiply; }
+    .kanji{ position:absolute; right:-6px; bottom:-22px; font-size:100px; font-weight:700; line-height:1; white-space:nowrap;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      color: var(--belt-fg, var(--judo-lavender-fg)); opacity:.14; pointer-events:none; }
+    .play-btn{ position:absolute; width:64px; height:64px; border-radius:32px; border:0;
+      display:flex; align-items:center; justify-content:center; cursor:pointer;
+      background: var(--judo-ink); color: var(--judo-on-ink); box-shadow: 0 10px 24px rgba(0,0,0,.22); }
+    .play-btn ion-icon{ font-size:26px; margin-left:3px; }
+    .play-btn:focus-visible{ outline:2px solid var(--judo-purple); outline-offset:3px; }
+    .provider{ position:absolute; left:16px; bottom:13px; font-size:13px; font-weight:600;
+      color: var(--belt-fg, var(--judo-lavender-fg)); }
+    .status{ margin:8px 4px 0; font-size:14px; color: var(--judo-muted); }
+    .source-link{ align-self:flex-start; margin:8px 4px 0; font-size:13px; font-weight:600; color: var(--judo-purple); }
   `]
 })
 export class MediaComponent implements OnChanges {
   private toastCtrl = inject(ToastController);
   @Input() items: MediaItem[] = [];
   @Input() altFallback = '';
+  /** Kanji decorativo in filigrana (es. 大外刈). */
+  @Input() kanji = '';
 
   showingVideo = signal<MediaItem | null>(null);
   videoFailed = signal(false);
@@ -62,11 +86,17 @@ export class MediaComponent implements OnChanges {
   }
 
   constructor() {
-    addIcons({ 'play-circle': playCircle });
+    addIcons({ play });
   }
 
   get primary(): MediaItem | undefined {
     return this.items.find(i => i.tipo !== 'video' && i.tipo !== 'youtube');
+  }
+
+  /** Una foto/illustrazione vera (non il segnaposto) occupa la card: niente filigrana. */
+  get hasPhoto(): boolean {
+    const p = this.primary;
+    return !!p && p.tipo !== 'placeholder';
   }
 
   get videoItem(): MediaItem | undefined {

@@ -1,65 +1,102 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
+  IonHeader, IonToolbar, IonContent, IonButtons, IonBackButton,
   IonButton, IonIcon
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { heart, heartOutline, checkmarkCircle, checkmarkCircleOutline } from 'ionicons/icons';
+import { heart, heartOutline, checkmark } from 'ionicons/icons';
 import { ContentService } from '../../core/services/content.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { BeltProgressService } from '../../core/services/belt-progress.service';
 import { MediaComponent } from '../../shared/media/media.component';
 import { CategoryChipComponent } from '../../shared/category-chip/category-chip.component';
 import { BeltBadgeComponent } from '../../shared/belt-badge/belt-badge.component';
+import { Technique } from '../../core/models/technique.model';
+
+/** Le didascalie dei video Kodokan iniziano col nome in kanji ("大外刈 / O-soto-gari"). */
+export function kanjiDaDidascalia(t: Technique | undefined): string {
+  const didascalia = t?.media.find(m => m.tipo === 'video')?.didascalia ?? '';
+  const primo = didascalia.split('/')[0].trim();
+  return /[぀-ヿ一-鿿]/.test(primo) ? primo : '';
+}
+
+const TINTE_PASSI = ['passo-lavanda', 'passo-menta', 'passo-pesca'];
 
 @Component({
   selector: 'app-tecnica-detail',
   standalone: true,
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
+    IonHeader, IonToolbar, IonContent, IonButtons, IonBackButton,
     IonButton, IonIcon, MediaComponent, CategoryChipComponent, BeltBadgeComponent
   ],
   template: `
-    <ion-header><ion-toolbar>
-      <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tecniche"></ion-back-button></ion-buttons>
-      <ion-title>Tecnica</ion-title>
+    <ion-header [translucent]="true"><ion-toolbar>
+      <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tecniche" text="Tecniche"></ion-back-button></ion-buttons>
       <ion-buttons slot="end">
         <ion-button
-          [attr.aria-label]="isStudiata() ? 'Segna come non studiata' : 'Segna come studiata'"
-          [attr.aria-pressed]="isStudiata() ? 'true' : 'false'"
-          (click)="toggleStudiata()">
-          <ion-icon aria-hidden="true" [name]="isStudiata() ? 'checkmark-circle' : 'checkmark-circle-outline'" [style.color]="'var(--judo-green)'"></ion-icon>
-        </ion-button>
-        <ion-button
+          class="fav-btn"
           [attr.aria-label]="isFav() ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
           [attr.aria-pressed]="isFav() ? 'true' : 'false'"
           (click)="toggleFav()">
-          <ion-icon aria-hidden="true" [name]="isFav() ? 'heart' : 'heart-outline'" [style.color]="'var(--judo-red)'"></ion-icon>
+          <ion-icon slot="icon-only" aria-hidden="true" [name]="isFav() ? 'heart' : 'heart-outline'"></ion-icon>
         </ion-button>
       </ion-buttons>
     </ion-toolbar></ion-header>
-    <ion-content class="ion-padding">
+    <ion-content [fullscreen]="true" class="ion-padding">
       @if (tecnica(); as t) {
-        <app-media [items]="t.media" [altFallback]="t.nomeGiapponese"></app-media>
+        <div [class]="'belt-' + t.cintura">
+          <app-media [items]="t.media" [altFallback]="t.nomeGiapponese" [kanji]="kanji()"></app-media>
+        </div>
         <h1>{{ t.nomeGiapponese }}</h1>
-        <p class="judo-muted">{{ t.nomeItaliano }}</p>
+        <p class="sottotitolo">{{ t.nomeItaliano }}</p>
         <div class="badges">
           <app-category-chip [categoria]="t.categoria"></app-category-chip>
           <app-belt-badge [cintura]="t.cintura"></app-belt-badge>
         </div>
-        <p>{{ t.descrizione }}</p>
-        <ol>@for (p of t.passaggi; track p) { <li>{{ p }}</li> }</ol>
+        <p class="descrizione">{{ t.descrizione }}</p>
+
+        @if (t.passaggi.length > 0) {
+          <h2>Passaggi</h2>
+          <ol class="passi">
+            @for (p of t.passaggi; track $index) {
+              <li [class]="tinta($index)"><span class="num" aria-hidden="true">{{ $index + 1 }}</span><span>{{ p }}</span></li>
+            }
+          </ol>
+        }
+
+        <div slot="fixed" class="judo-fab-bar">
+          <button type="button" class="judo-pill studiata-btn"
+            [attr.aria-pressed]="isStudiata() ? 'true' : 'false'"
+            (click)="toggleStudiata()">
+            <span class="check" [class.on]="isStudiata()" aria-hidden="true"><ion-icon name="checkmark"></ion-icon></span>
+            {{ isStudiata() ? 'Studiata' : 'Segna come studiata' }}
+          </button>
+        </div>
       } @else {
         <p class="judo-muted">Tecnica non trovata.</p>
       }
     </ion-content>
   `,
   styles: [`
-    h1{ margin:16px 0 2px; }
-    .badges{ display:flex; gap:8px; margin:12px 0; }
-    ol{ padding-left:20px; line-height:1.6; }
+    .fav-btn ion-icon{ color: var(--judo-red); }
+    h1{ margin:18px 4px 2px; font-size:30px; font-weight:800; letter-spacing:-.6px; }
+    .sottotitolo{ margin:0 4px; font-size:17px; color: var(--judo-muted); }
+    .badges{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 4px; }
+    .descrizione{ margin:4px 4px 0; font-size:15px; line-height:1.45; }
+    h2{ margin:22px 4px 8px; font-size:20px; font-weight:700; letter-spacing:-.3px; }
+    .passi{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+    .passi li{ display:flex; gap:12px; align-items:center; padding:12px; border-radius:20px; font-size:15px; font-weight:500; line-height:1.35; }
+    .passi .num{ flex:none; width:36px; height:36px; border-radius:12px; background: var(--judo-surface);
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; }
+    .passo-lavanda{ background: var(--judo-lavender); color: var(--judo-lavender-fg); }
+    .passo-menta{ background: var(--judo-mint); color: var(--judo-mint-fg); }
+    .passo-pesca{ background: var(--judo-peach); color: var(--judo-peach-fg); }
+    .passi .num{ color: var(--ion-text-color); }
+    .check{ width:26px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+      background: var(--judo-mint); color: var(--judo-mint-fg); font-size:16px; }
+    .check.on{ background: var(--judo-green); color: #fff; }
   `]
 })
 export class TecnicaDetailPage {
@@ -70,23 +107,25 @@ export class TecnicaDetailPage {
   private id = this.route.snapshot.paramMap.get('id') ?? '';
 
   constructor() {
-    addIcons({
-      heart, 'heart-outline': heartOutline,
-      'checkmark-circle': checkmarkCircle, 'checkmark-circle-outline': checkmarkCircleOutline
-    });
+    addIcons({ heart, 'heart-outline': heartOutline, checkmark });
   }
 
   tecnica = toSignal(this.content.getTechnique(this.id), { initialValue: undefined });
-  isFav = signal(this.favorites.isFavorite(this.id));
-  isStudiata = signal(this.progress.isStudied(this.id));
+  kanji = computed(() => kanjiDaDidascalia(this.tecnica()));
+  // Derivati dai servizi: restano corretti anche se i dati salvati arrivano
+  // dopo l'apertura della pagina (deep link, refresh, avvio a freddo).
+  isFav = computed(() => this.favorites.favorites().includes(this.id));
+  isStudiata = computed(() => this.progress.studiedTechniqueIds().includes(this.id));
 
-  toggleFav() {
-    this.favorites.toggle(this.id);
-    this.isFav.set(this.favorites.isFavorite(this.id));
+  tinta(i: number): string {
+    return TINTE_PASSI[i % TINTE_PASSI.length];
   }
 
-  toggleStudiata() {
-    this.progress.toggleStudied(this.id);
-    this.isStudiata.set(this.progress.isStudied(this.id));
+  toggleFav(): Promise<void> {
+    return this.favorites.toggle(this.id);
+  }
+
+  toggleStudiata(): Promise<void> {
+    return this.progress.toggleStudied(this.id);
   }
 }

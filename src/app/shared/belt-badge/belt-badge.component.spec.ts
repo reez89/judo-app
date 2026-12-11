@@ -4,16 +4,12 @@ import { BeltBadgeComponent } from './belt-badge.component';
 describe('BeltBadgeComponent', () => {
   let fixture: ComponentFixture<BeltBadgeComponent>;
 
-  afterEach(() => {
-    document.documentElement.style.removeProperty('--judo-purple-tint');
-  });
-
-  it('legge lo sfondo dal token --judo-purple-tint invece di un colore hardcoded', () => {
-    document.documentElement.style.setProperty('--judo-purple-tint', 'rgb(1, 2, 3)');
+  it('mostra il nome della cintura e usa la sua classe pastello', () => {
     fixture = TestBed.createComponent(BeltBadgeComponent);
     fixture.componentInstance.cintura = 'gialla';
     fixture.detectChanges();
     const badge = fixture.nativeElement.querySelector('.badge') as HTMLElement;
-    expect(getComputedStyle(badge).backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(badge.textContent?.trim()).toBe('Cintura gialla');
+    expect(badge.classList).toContain('belt-gialla');
   });
 });

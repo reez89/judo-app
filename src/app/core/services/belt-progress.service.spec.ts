@@ -92,6 +92,33 @@ describe('BeltProgressService', () => {
     expect(service.statusFor(kyu4, [kyu4])).toBe('upcoming');
   });
 
+  it('progressFor e nextToStudy seguono le tecniche studiate', async () => {
+    expect(service.progressFor(kyu4)).toEqual({ done: 0, total: 4 });
+    expect(service.nextToStudy(kyu4)).toBe('a');
+    await service.toggleStudied('a');
+    expect(service.progressFor(kyu4)).toEqual({ done: 1, total: 4 });
+    expect(service.nextToStudy(kyu4)).toBe('b');
+  });
+
+  it('techniqueIdsFor elimina i duplicati tra sezioni', () => {
+    const g: BeltGrade = { ...kyu4, sections: [
+      { id: 's1', title: 'A', techniqueIds: ['a', 'b'] },
+      { id: 's2', title: 'B', techniqueIds: ['b', 'c'] },
+      { id: 's3', title: 'C', items: ['testo'] }
+    ] };
+    expect(service.techniqueIdsFor(g)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('nextGrade restituisce il grado successivo a quello attuale', async () => {
+    const g5: BeltGrade = { ...kyu4, id: 'kyu-5', order: 2 };
+    const g4: BeltGrade = { ...kyu4, id: 'kyu-4', order: 3 };
+    expect(service.nextGrade([g5, g4])).toBeUndefined();
+    await service.setCurrentGrade('kyu-5');
+    expect(service.nextGrade([g5, g4])?.id).toBe('kyu-4');
+    await service.setCurrentGrade('kyu-4');
+    expect(service.nextGrade([g5, g4])).toBeUndefined();
+  });
+
   it('completionFor: 0% senza tecniche studiate, 50% con metà, 100% con tutte', async () => {
     expect(service.completionFor(kyu4)).toBe(0);
     await service.toggleStudied('a');

@@ -29,10 +29,11 @@ describe('KataListPage', () => {
     expect(page.risultati().map(x => x.id)).toEqual(['katame-no-kata']);
   });
 
-  it('il kanji nel titolo è nascosto allo screen reader', () => {
+  it('la tessera 形 accanto a ogni kata è decorativa', () => {
     const fixture: ComponentFixture<KataListPage> = TestBed.createComponent(KataListPage);
     fixture.detectChanges();
-    const kanji = fixture.nativeElement.querySelector('.judo-kanji') as HTMLElement;
-    expect(kanji.getAttribute('aria-hidden')).toBe('true');
+    const tiles = Array.from(fixture.nativeElement.querySelectorAll('.judo-tile')) as HTMLElement[];
+    expect(tiles.length).toBe(2);
+    expect(tiles.every(t => t.getAttribute('aria-hidden') === 'true')).toBeTrue();
   });
 });

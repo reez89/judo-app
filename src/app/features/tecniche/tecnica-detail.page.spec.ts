@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { TecnicaDetailPage } from './tecnica-detail.page';
+import { TecnicaDetailPage, kanjiDaDidascalia } from './tecnica-detail.page';
 import { ContentService } from '../../core/services/content.service';
 import { FavoritesService } from '../../core/services/favorites.service';
+import { BeltProgressService } from '../../core/services/belt-progress.service';
 import { StorageService } from '../../core/services/storage.service';
 import { MediaComponent } from '../../shared/media/media.component';
 import { Technique } from '../../core/models/technique.model';
@@ -23,13 +24,14 @@ class FakeStorage {
 
 describe('TecnicaDetailPage', () => {
   let page: TecnicaDetailPage;
-  const fav = { isFavorite: () => false, toggle: jasmine.createSpy('toggle') };
+  let storage: FakeStorage;
+
   beforeEach(() => {
+    storage = new FakeStorage();
     TestBed.configureTestingModule({
       providers: [
         { provide: ContentService, useValue: { getTechnique: () => of(tech) } },
-        { provide: FavoritesService, useValue: fav },
-        { provide: StorageService, useValue: new FakeStorage() },
+        { provide: StorageService, useValue: storage },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'osoto-gari' } } } }
       ]
     });
@@ -39,13 +41,30 @@ describe('TecnicaDetailPage', () => {
   it('carica la tecnica dalla route', () => {
     expect(page.tecnica()?.nomeGiapponese).toBe('Osoto-gari');
   });
-  it('toggle preferito invoca il servizio', () => {
-    page.toggleFav();
-    expect(fav.toggle).toHaveBeenCalledWith('osoto-gari');
+
+  it('toggleFav inverte lo stato preferito della tecnica', async () => {
+    expect(page.isFav()).toBeFalse();
+    await page.toggleFav();
+    expect(page.isFav()).toBeTrue();
+    expect(TestBed.inject(FavoritesService).isFavorite('osoto-gari')).toBeTrue();
   });
-  it('toggleStudiata inverte lo stato studiata della tecnica', () => {
+
+  it('toggleStudiata inverte lo stato studiata della tecnica', async () => {
     expect(page.isStudiata()).toBeFalse();
-    page.toggleStudiata();
+    await page.toggleStudiata();
+    expect(page.isStudiata()).toBeTrue();
+  });
+
+  it('riflette preferiti e studiate caricati dopo l\'apertura della pagina (deep link)', async () => {
+    expect(page.isFav()).toBeFalse();
+    expect(page.isStudiata()).toBeFalse();
+
+    storage.store.set('favorites', JSON.stringify(['osoto-gari']));
+    storage.store.set('belt-studied-techniques', JSON.stringify(['osoto-gari']));
+    await TestBed.inject(FavoritesService).load();
+    await TestBed.inject(BeltProgressService).load();
+
+    expect(page.isFav()).toBeTrue();
     expect(page.isStudiata()).toBeTrue();
   });
 
@@ -56,29 +75,50 @@ describe('TecnicaDetailPage', () => {
     expect(media.altFallback).toBe('Osoto-gari');
   });
 
-  it('il bottone preferito espone aria-label e aria-pressed coerenti con lo stato', () => {
+  it('il bottone preferito espone aria-label e aria-pressed coerenti con lo stato', async () => {
     const fixture = TestBed.createComponent(TecnicaDetailPage);
     fixture.detectChanges();
-    const favButton = fixture.nativeElement.querySelectorAll('ion-button')[1] as HTMLElement;
+    const favButton = fixture.nativeElement.querySelector('ion-button.fav-btn') as HTMLElement;
     expect(favButton.getAttribute('aria-label')).toBe('Aggiungi ai preferiti');
     expect(favButton.getAttribute('aria-pressed')).toBe('false');
 
-    fixture.componentInstance.isFav.set(true);
+    await fixture.componentInstance.toggleFav();
     fixture.detectChanges();
     expect(favButton.getAttribute('aria-label')).toBe('Rimuovi dai preferiti');
     expect(favButton.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('il bottone studiata espone aria-label e aria-pressed coerenti con lo stato', () => {
+  it('il pulsante fluttuante studiata cambia testo e aria-pressed con lo stato', async () => {
     const fixture = TestBed.createComponent(TecnicaDetailPage);
     fixture.detectChanges();
-    const studiataButton = fixture.nativeElement.querySelectorAll('ion-button')[0] as HTMLElement;
-    expect(studiataButton.getAttribute('aria-label')).toBe('Segna come studiata');
+    const studiataButton = fixture.nativeElement.querySelector('button.studiata-btn') as HTMLElement;
+    expect(studiataButton.textContent?.trim()).toBe('Segna come studiata');
     expect(studiataButton.getAttribute('aria-pressed')).toBe('false');
 
-    fixture.componentInstance.isStudiata.set(true);
+    studiataButton.click();
+    await fixture.whenStable();
     fixture.detectChanges();
-    expect(studiataButton.getAttribute('aria-label')).toBe('Segna come non studiata');
+    expect(studiataButton.textContent?.trim()).toBe('Studiata');
     expect(studiataButton.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('i passaggi sono numerati in card pastello', () => {
+    const fixture = TestBed.createComponent(TecnicaDetailPage);
+    fixture.detectChanges();
+    const steps = fixture.nativeElement.querySelectorAll('ol.passi li');
+    expect(steps.length).toBe(1);
+    expect((steps[0] as HTMLElement).textContent).toContain('p1');
+  });
+});
+
+describe('kanjiDaDidascalia', () => {
+  const base: Technique = { ...tech, media: [] };
+  it('estrae il kanji dalla didascalia del video Kodokan', () => {
+    expect(kanjiDaDidascalia({ ...base, media: [{ tipo: 'video', src: 'x.mp4', didascalia: '大外刈 / O-soto-gari' }] })).toBe('大外刈');
+  });
+  it('restituisce stringa vuota senza video o senza kanji', () => {
+    expect(kanjiDaDidascalia(base)).toBe('');
+    expect(kanjiDaDidascalia({ ...base, media: [{ tipo: 'video', src: 'x.mp4', didascalia: 'O-soto-gari' }] })).toBe('');
+    expect(kanjiDaDidascalia(undefined)).toBe('');
   });
 });

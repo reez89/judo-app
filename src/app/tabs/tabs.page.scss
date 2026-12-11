@@ -1,1 +1,60 @@
+// Barra delle sezioni fluttuante: pillola scura staccata dal bordo.
+// La sezione attiva si allarga e mostra il nome; le altre mostrano solo l'icona
+// (il nome resta leggibile dagli screen reader).
+.judo-tabbar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + var(--ion-safe-area-bottom, 0px));
+  height: 64px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 32px;
+  justify-content: space-between;
+  --background: var(--judo-ink);
+  --border: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  transition: transform .28s ease, opacity .2s ease, visibility 0s linear 0s;
 
+  ion-tab-button {
+    flex: 0 0 48px;
+    max-width: none;
+    height: 48px;
+    border-radius: 24px;
+    --color: var(--judo-on-ink-muted);
+    --color-selected: var(--ion-text-color);
+    --padding-start: 0;
+    --padding-end: 0;
+
+    ion-icon { font-size: 23px; margin: 0; }
+
+    ion-label {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+  }
+
+  ion-tab-button.tab-selected {
+    flex: 0 0 auto;
+    background: var(--judo-lavender);
+    --color-selected: var(--judo-lavender-fg);
+    --padding-start: 12px;
+    --padding-end: 16px;
+
+    ion-icon { margin-inline-end: 8px; }
+
+    ion-label {
+      position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto;
+      font-size: 14px; font-weight: 700;
+    }
+  }
+}
+
+// Nelle schede di dettaglio la barra scende fuori dallo schermo, come nelle app Apple.
+.judo-tabbar--hidden {
+  transform: translateY(calc(100% + 40px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform .28s ease, opacity .2s ease, visibility 0s linear .28s;
+}

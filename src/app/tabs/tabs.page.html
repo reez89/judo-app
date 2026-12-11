@@ -1,21 +1,21 @@
 <ion-tabs>
-  <ion-tab-bar slot="bottom">
-    <ion-tab-button tab="tecniche" href="/tabs/tecniche">
+  <ion-tab-bar slot="bottom" class="judo-tabbar" [class.judo-tabbar--hidden]="hideTabBar()" [attr.aria-hidden]="hideTabBar() ? 'true' : null">
+    <ion-tab-button tab="tecniche" href="/tabs/tecniche" layout="icon-start">
       <ion-icon aria-hidden="true" name="body-outline"></ion-icon>
       <ion-label>Tecniche</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="kata" href="/tabs/kata">
+    <ion-tab-button tab="kata" href="/tabs/kata" layout="icon-start">
       <ion-icon aria-hidden="true" name="albums-outline"></ion-icon>
       <ion-label>Kata</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="preferiti" href="/tabs/preferiti">
+    <ion-tab-button tab="preferiti" href="/tabs/preferiti" layout="icon-start">
       <ion-icon aria-hidden="true" name="heart-outline"></ion-icon>
       <ion-label>Preferiti</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="cinture" href="/tabs/cinture">
+    <ion-tab-button tab="cinture" href="/tabs/cinture" layout="icon-start">
       <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
       <ion-label>Cinture</ion-label>
     </ion-tab-button>

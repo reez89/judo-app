@@ -1,13 +1,14 @@
 import { Component, Input } from '@angular/core';
-import { Cintura } from '../../core/models/technique.model';
+import { CINTURA_LABEL, Cintura } from '../../core/models/technique.model';
 
 @Component({
   selector: 'app-belt-badge',
   standalone: true,
-  template: `<span class="badge">Cintura {{ cintura }}</span>`,
-  styles: [`.badge{ font-size:.6875rem; font-weight:700; padding:4px 9px; border-radius:999px;
-    color: var(--judo-purple); background: var(--judo-purple-tint); text-transform: capitalize; }`]
+  template: `<span [class]="'judo-chip badge belt-' + cintura">Cintura {{ label.toLowerCase() }}</span>`
 })
 export class BeltBadgeComponent {
   @Input() cintura!: Cintura;
+  get label(): string {
+    return CINTURA_LABEL[this.cintura] ?? this.cintura;
+  }
 }

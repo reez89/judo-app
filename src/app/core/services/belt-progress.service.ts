@@ -63,13 +63,32 @@ export class BeltProgressService {
     return grade.order < currentGrade.order ? 'earned' : 'upcoming';
   }
 
+  /** Id delle tecniche del programma di un grado, senza duplicati, nell'ordine delle sezioni. */
+  techniqueIdsFor(grade: BeltGrade): string[] {
+    const ids = grade.sections.reduce<string[]>((acc, s) => acc.concat(s.techniqueIds ?? []), []);
+    return [...new Set(ids)];
+  }
+
+  progressFor(grade: BeltGrade): { done: number; total: number } {
+    const ids = this.techniqueIdsFor(grade);
+    return { done: ids.filter(id => this.isStudied(id)).length, total: ids.length };
+  }
+
   completionFor(grade: BeltGrade): number {
-    const ids: string[] = grade.sections.reduce<string[]>(
-      (acc, s) => acc.concat(s.techniqueIds ?? []),
-      []
-    );
-    if (ids.length === 0) return 0;
-    const done = ids.filter(id => this.isStudied(id)).length;
-    return Math.round((done / ids.length) * 100);
+    const { done, total } = this.progressFor(grade);
+    if (total === 0) return 0;
+    return Math.round((done / total) * 100);
+  }
+
+  /** Prima tecnica del programma non ancora studiata. */
+  nextToStudy(grade: BeltGrade): string | undefined {
+    return this.techniqueIdsFor(grade).find(id => !this.isStudied(id));
+  }
+
+  /** Il grado successivo a quello attuale; undefined se non impostato o già all'ultimo. */
+  nextGrade(allGrades: BeltGrade[]): BeltGrade | undefined {
+    const current = allGrades.find(g => g.id === this.grade());
+    if (!current) return undefined;
+    return allGrades.find(g => g.order === current.order + 1);
   }
 }

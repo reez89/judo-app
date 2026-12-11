@@ -12,22 +12,28 @@ import { ContentService } from '../../core/services/content.service';
   standalone: true,
   imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonList, IonItem, IonLabel],
   template: `
-    <ion-header><ion-toolbar><ion-title><span class="judo-kanji" aria-hidden="true">形</span> Kata</ion-title></ion-toolbar></ion-header>
-    <ion-content>
-      <ion-searchbar placeholder="Cerca kata…" (ionInput)="setQuery($any($event).target.value)"></ion-searchbar>
-      <ion-list>
-        @for (k of risultati(); track k.id) {
-          <ion-item [routerLink]="['/tabs/kata', k.id]" detail>
-            <ion-label>
-              <h2>{{ k.nomeGiapponese }}</h2>
-              <p class="judo-muted">{{ k.nomeItaliano }}</p>
-            </ion-label>
-          </ion-item>
-        }
-        @empty { <ion-item lines="none"><ion-label class="judo-muted">Nessun kata trovato.</ion-label></ion-item> }
-      </ion-list>
+    <ion-header [translucent]="true"><ion-toolbar><ion-title>Kata</ion-title></ion-toolbar></ion-header>
+    <ion-content [fullscreen]="true">
+      <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Kata</ion-title></ion-toolbar></ion-header>
+      <ion-searchbar class="judo-searchbar" placeholder="Cerca kata" (ionInput)="setQuery($any($event).target.value)"></ion-searchbar>
+      @if (risultati().length > 0) {
+        <ion-list [inset]="true" lines="inset" class="judo-group">
+          @for (k of risultati(); track k.id) {
+            <ion-item [routerLink]="['/tabs/kata', k.id]" detail>
+              <div slot="start" class="judo-tile" aria-hidden="true">形</div>
+              <ion-label>
+                <h2>{{ k.nomeGiapponese }}</h2>
+                <p>{{ k.nomeItaliano }}</p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      } @else {
+        <p class="vuoto judo-muted">Nessun kata trovato.</p>
+      }
     </ion-content>
-  `
+  `,
+  styles: [`.vuoto{ text-align:center; margin-top:40px; }`]
 })
 export class KataListPage {
   private content = inject(ContentService);

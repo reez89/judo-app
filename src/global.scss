@@ -33,8 +33,8 @@
  */
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Tema scuro con la classe .ion-palette-dark su <html>: la mette ThemeService (automatico, chiaro o scuro). */
+@import '@ionic/angular/css/palettes/dark.class.css';
 
 /* Tema "Grouped pastello" (token in src/theme/variables.scss) */
 body { background: var(--ion-background-color); color: var(--ion-text-color); }
@@ -53,13 +53,14 @@ body { background: var(--ion-background-color); color: var(--ion-text-color); }
 .belt-blu       { --belt-bg: #d8ebff; --belt-fg: #1f4a8a; --belt-stripe: #3d7be0; }
 .belt-marrone   { --belt-bg: #eadbcd; --belt-fg: #5e3b22; --belt-stripe: #8a5a3b; }
 
-@media (prefers-color-scheme: dark) {
-  .belt-bianca    { --belt-bg: #2c2c2e; --belt-fg: #e5e5ea; --belt-stripe: #f2f2f7; --belt-stripe-border: transparent; }
-  .belt-gialla    { --belt-bg: #3d3413; --belt-fg: #ffe07a; }
-  .belt-arancione { --belt-bg: #43281a; --belt-fg: #ffb98a; }
-  .belt-verde     { --belt-bg: #173a29; --belt-fg: #8ee3b4; }
-  .belt-blu       { --belt-bg: #172c47; --belt-fg: #9cc5ff; }
-  .belt-marrone   { --belt-bg: #33261c; --belt-fg: #e0c2a8; }
+.ion-palette-dark {
+  /* "Notte indaco": vetro scuro con la luce del colore della cintura */
+  .belt-bianca    { --belt-bg: linear-gradient(165deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 80%), #1a1630; --belt-fg: #ece9ff; --belt-stripe: #f2f0ff; --belt-stripe-border: transparent; }
+  .belt-gialla    { --belt-bg: linear-gradient(165deg, rgba(242, 194, 48, .32), rgba(242, 194, 48, .08) 80%), #1a1630; --belt-fg: #ffe07a; }
+  .belt-arancione { --belt-bg: linear-gradient(165deg, rgba(240, 138, 60, .38), rgba(240, 138, 60, .1) 75%), #1a1630; --belt-fg: #ffc29a; }
+  .belt-verde     { --belt-bg: linear-gradient(165deg, rgba(79, 174, 116, .36), rgba(79, 174, 116, .08) 80%), #1a1630; --belt-fg: #8ee3b4; }
+  .belt-blu       { --belt-bg: linear-gradient(165deg, rgba(61, 123, 224, .4), rgba(61, 123, 224, .1) 80%), #1a1630; --belt-fg: #a9ccff; }
+  .belt-marrone   { --belt-bg: linear-gradient(165deg, rgba(160, 104, 66, .45), rgba(160, 104, 66, .1) 80%), #1a1630; --belt-fg: #e6c7ad; }
 }
 
 .belt-stripe {
@@ -123,6 +124,31 @@ ion-list.judo-group ion-item p { font-size: 14px; color: var(--judo-muted); marg
 .judo-pill.grande { width: 100%; height: 54px; border-radius: 27px; font-size: 17px; }
 .judo-pill:disabled { opacity: .45; cursor: default; }
 
+/* Link che si presenta come testo normale (card cliccabili) */
+.judo-link-piano { color: inherit; text-decoration: none; }
+
+/* Pulsante testuale secondario (Non ora, Ignora, Privacy) */
+.judo-testo {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border: 0; background: transparent;
+  color: var(--judo-purple); font: 600 15px var(--ion-font-family); text-decoration: none; cursor: pointer;
+}
+/* Pulsanti rotondi accanto a un titolo grande (es. tema in Oggi) */
+.judo-azioni { display: flex; align-items: center; gap: 8px; }
+.judo-tondo {
+  flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 15px;
+  background: var(--ion-item-background); color: var(--ion-text-color); font-size: 17px;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.judo-tondo:focus-visible { outline: 2px solid var(--judo-purple); outline-offset: 3px; }
+app-oggi .grado .belt-stripe { width: 24px; height: 9px; border-radius: 5px; }
+/* Tema scuro "Notte indaco": bordo di luce sottile attorno alle card di vetro */
+.ion-palette-dark app-oggi :is(.giorno, .progresso, .scorciatoia) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+/* ...e pulsanti in pastello pieno: il play nel colore della cintura, le frecce in lilla */
+.ion-palette-dark app-oggi .play { background: var(--belt-fg, var(--judo-peach-fg)); color: var(--judo-notte); }
+.ion-palette-dark app-oggi .vai { background: var(--judo-scelta); color: var(--judo-on-scelta); }
+
+.judo-testo:focus-visible { outline: 2px solid var(--judo-purple); outline-offset: 2px; border-radius: 8px; }
+
 /* Indicatore di pagina del primo avvio */
 .judo-dots {
   display: flex; gap: 6px;
@@ -135,6 +161,34 @@ ion-list.judo-group ion-item p { font-size: 14px; color: var(--judo-muted); marg
   position: absolute; left: 16px; right: 16px;
   bottom: calc(20px + var(--ion-safe-area-bottom, 0px));
   .judo-pill { width: 100%; height: 58px; border-radius: 29px; font-size: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+}
+
+/* Modulo dell'allenamento: chip delle tecniche, ricerca e intensità (fuori dal componente per il budget degli stili) */
+app-allenamento {
+  .ico { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .pesca { background: var(--judo-peach); color: var(--judo-peach-fg); }
+  .rosa { background: var(--judo-rose); color: var(--judo-red); }
+  .menta { background: var(--judo-mint); color: var(--judo-mint-fg); }
+  .lilla { background: var(--judo-lavender); color: var(--judo-lavender-fg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 17px; font-size: 14px; font-weight: 600; }
+  .chip.neutro { background: var(--judo-fill); }
+  .chip[aria-pressed="true"] { background: var(--judo-scelta); color: var(--judo-on-scelta); }
+  .risultati { list-style: none; margin: 8px 0 0; padding: 0; border-radius: 14px; overflow: hidden; background: var(--judo-fill); }
+  .risultati button {
+    width: 100%; min-height: 44px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--judo-border); background: none; font-size: 15px; text-align: left;
+  }
+  .intensita { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .intensita button {
+    height: 58px; border-radius: 16px; background: var(--judo-fill); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--judo-muted);
+  }
+  .intensita button span { font-size: 18px; }
+  .salute div { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 4px; font-size: 15px; }
+  .salute span { display: inline-flex; align-items: center; gap: 4px; }
+  .salute ion-icon { color: var(--judo-red); }
+  .intensita button[aria-pressed="true"] { background: var(--judo-peach); color: var(--judo-peach-fg); box-shadow: inset 0 0 0 2px var(--judo-scelta); }
 }
 
 /* Spazio per la barra delle sezioni e i pulsanti fluttuanti */

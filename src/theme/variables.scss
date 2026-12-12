@@ -38,6 +38,15 @@
   --judo-on-ink: #ffffff;
   --judo-on-ink-muted: #b9b5cc;
 
+  /* Scelta attiva (chip, card selezionate): scura in chiaro, chiara in scuro */
+  --judo-scelta: #1c1c1e;
+  --judo-on-scelta: #ffffff;
+
+  /* Veli sopra le card pastello: etichette, kanji in filigrana, anello del progresso */
+  --judo-velo: rgba(255, 255, 255, .75);
+  --judo-velo-kanji: rgba(255, 255, 255, .6);
+  --judo-velo-anello: rgba(255, 255, 255, .85);
+
   /* Pastelli */
   --judo-lavender: #e7e0ff;
   --judo-lavender-fg: #4a3f86;
@@ -53,51 +62,63 @@
   --judo-purple-tint: rgba(91, 68, 224, .14);
 }
 
-@media (prefers-color-scheme: dark) {
-  // :root.ios / :root.md battono la palette dark.system.css di Ionic.
-  :root, :root.ios, :root.md {
-    --ion-border-color: #38383a;
-    --ion-background-color: #000000;
-    --ion-background-color-rgb: 0, 0, 0;
-    --ion-text-color: #f2f2f7;
-    --ion-text-color-rgb: 242, 242, 247;
+// Tema scuro "Notte indaco": sfondo blu-indaco molto scuro invece del nero, card di vetro scuro
+// con una luce colorata che sfuma dall'alto, pulsanti e scelte in pastello.
+// ThemeService mette .ion-palette-dark su <html> (in automatico o per scelta).
+// .ios / .md in più battono la palette dark.class.css di Ionic.
+:root.ion-palette-dark, :root.ion-palette-dark.ios, :root.ion-palette-dark.md {
+  --judo-notte: #0d0b1a;
+  --judo-vetro: #1a1630;
 
-    --ion-toolbar-background: #000000;
-    --ion-item-background: #1c1c1e;
-    --ion-card-background: #1c1c1e;
+  --ion-border-color: #2c2748;
+  --ion-background-color: #0d0b1a;
+  --ion-background-color-rgb: 13, 11, 26;
+  --ion-text-color: #f2f0ff;
+  --ion-text-color-rgb: 242, 240, 255;
 
-    --ion-color-primary: #a594ff;
-    --ion-color-primary-rgb: 165, 148, 255;
-    --ion-color-primary-contrast: #000000;
-    --ion-color-primary-contrast-rgb: 0, 0, 0;
-    --ion-color-primary-shade: #9182e0;
-    --ion-color-primary-tint: #ae9fff;
+  --ion-toolbar-background: #0d0b1a;
+  --ion-item-background: #1a1630;
+  --ion-card-background: #1a1630;
 
-    --judo-purple: #a594ff;
-    --judo-purple-base: #7c66f0;
-    --judo-green: #4cd68a;
-    --judo-red: #ff6b7f;
-    --judo-surface: #1c1c1e;
-    --judo-border: #38383a;
-    --judo-muted: #98989f;
-    --judo-fill: #2c2c2e;
-    --judo-chevron: #5a5a5e;
+  --ion-color-primary: #b4a6ff;
+  --ion-color-primary-rgb: 180, 166, 255;
+  --ion-color-primary-contrast: #0d0b1a;
+  --ion-color-primary-contrast-rgb: 13, 11, 26;
+  --ion-color-primary-shade: #9e92e0;
+  --ion-color-primary-tint: #bcafff;
 
-    --judo-ink: #2c2c2e;
-    --judo-on-ink: #ffffff;
-    --judo-on-ink-muted: #98989f;
+  --judo-purple: #b4a6ff;
+  --judo-purple-base: #7c66f0;
+  --judo-green: #5fdc98;
+  --judo-red: #ff7f92;
+  --judo-surface: #1a1630;
+  --judo-border: #2c2748;
+  --judo-muted: #9c96bc;
+  --judo-fill: #262043;
+  --judo-chevron: #4a4470;
 
-    --judo-lavender: #2e2650;
-    --judo-lavender-fg: #cfc4ff;
-    --judo-lavender-strong: #a594ff;
-    --judo-mint: #173a29;
-    --judo-mint-fg: #8ee3b4;
-    --judo-peach: #43281a;
-    --judo-peach-fg: #ffb98a;
-    --judo-rose: #46202a;
+  --judo-ink: #262043;
+  --judo-on-ink: #ffffff;
+  --judo-on-ink-muted: #9c96bc;
 
-    --judo-green-tint: rgba(76, 214, 138, .16);
-    --judo-red-tint: rgba(255, 107, 127, .16);
-    --judo-purple-tint: rgba(165, 148, 255, .18);
-  }
+  --judo-scelta: #b4a6ff;
+  --judo-on-scelta: #0d0b1a;
+
+  --judo-velo: rgba(255, 255, 255, .1);
+  --judo-velo-kanji: rgba(255, 255, 255, .08);
+  --judo-velo-anello: rgba(255, 255, 255, .12);
+
+  /* Card pastello = vetro scuro con la luce del loro colore (usati solo come background) */
+  --judo-lavender: linear-gradient(165deg, rgba(165, 148, 255, .38) 0%, rgba(165, 148, 255, .1) 75%), #1a1630;
+  --judo-lavender-fg: #cfc4ff;
+  --judo-lavender-strong: #b4a6ff;
+  --judo-mint: linear-gradient(165deg, rgba(79, 174, 116, .36) 0%, rgba(79, 174, 116, .08) 80%), #1a1630;
+  --judo-mint-fg: #8ee3b4;
+  --judo-peach: linear-gradient(165deg, rgba(240, 138, 60, .4) 0%, rgba(240, 138, 60, .1) 70%), #1a1630;
+  --judo-peach-fg: #ffc29a;
+  --judo-rose: linear-gradient(165deg, rgba(229, 51, 79, .36) 0%, rgba(229, 51, 79, .08) 80%), #1a1630;
+
+  --judo-green-tint: rgba(95, 220, 152, .16);
+  --judo-red-tint: rgba(255, 127, 146, .16);
+  --judo-purple-tint: rgba(180, 166, 255, .18);
 }

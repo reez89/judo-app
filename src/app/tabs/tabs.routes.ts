@@ -13,9 +13,26 @@ export const routes: Routes = [
         loadComponent: () => import('../features/oggi/oggi.page').then((m) => m.OggiPage),
       },
       {
+        // Prima di 'oggi/:id', altrimenti "allenamento" verrebbe preso per l'id di una tecnica.
+        path: 'oggi/allenamento',
+        loadComponent: () => import('../features/diario/allenamento.page').then((m) => m.AllenamentoPage),
+      },
+      {
         path: 'oggi/:id',
         loadComponent: () =>
           import('../features/tecniche/tecnica-detail.page').then((m) => m.TecnicaDetailPage),
+      },
+      {
+        path: 'diario',
+        loadComponent: () => import('../features/diario/diario.page').then((m) => m.DiarioPage),
+      },
+      {
+        path: 'diario/nuovo',
+        loadComponent: () => import('../features/diario/allenamento.page').then((m) => m.AllenamentoPage),
+      },
+      {
+        path: 'diario/:id',
+        loadComponent: () => import('../features/diario/allenamento.page').then((m) => m.AllenamentoPage),
       },
       {
         path: 'tecniche',

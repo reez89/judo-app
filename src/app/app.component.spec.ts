@@ -5,6 +5,9 @@ import { FavoritesService } from './core/services/favorites.service';
 import { BeltProgressService } from './core/services/belt-progress.service';
 import { StorageService } from './core/services/storage.service';
 import { ThemeService } from './core/services/theme.service';
+import { DiarioService } from './core/services/diario.service';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 class FakeStorage {
   store = new Map<string, string>();
@@ -12,11 +15,13 @@ class FakeStorage {
   async set(key: string, value: string) { this.store.set(key, value); }
 }
 
+const PROVIDERS = [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: StorageService, useClass: FakeStorage }];
+
 describe('AppComponent', () => {
   it('should create the app', async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([]), { provide: StorageService, useClass: FakeStorage }]
+      providers: PROVIDERS
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);
@@ -27,7 +32,7 @@ describe('AppComponent', () => {
   it('carica favorites e belt progress all\'avvio', async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([]), { provide: StorageService, useClass: FakeStorage }]
+      providers: PROVIDERS
     }).compileComponents();
 
     const favorites = TestBed.inject(FavoritesService);
@@ -41,10 +46,18 @@ describe('AppComponent', () => {
     expect(progressLoadSpy).toHaveBeenCalled();
   });
 
+  it('carica il diario all\'avvio', async () => {
+    await TestBed.configureTestingModule({ imports: [AppComponent], providers: PROVIDERS }).compileComponents();
+    const diario = TestBed.inject(DiarioService);
+    const loadSpy = spyOn(diario, 'load').and.callThrough();
+    TestBed.createComponent(AppComponent);
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
   it('inizializza il tema (status bar) all\'avvio', async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([]), { provide: StorageService, useClass: FakeStorage }]
+      providers: PROVIDERS
     }).compileComponents();
 
     const theme = TestBed.inject(ThemeService);

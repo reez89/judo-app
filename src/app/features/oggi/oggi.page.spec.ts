@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { ActionSheetController } from '@ionic/angular/standalone';
 import { OggiPage } from './oggi.page';
+import { ThemeService } from '../../core/services/theme.service';
 import { ContentService } from '../../core/services/content.service';
 import { StorageService } from '../../core/services/storage.service';
 import { BeltProgressService } from '../../core/services/belt-progress.service';
+import { DiarioService } from '../../core/services/diario.service';
 import { BeltGrade } from '../../core/models/belt-grade.model';
 import { Technique } from '../../core/models/technique.model';
 
@@ -57,6 +60,27 @@ describe('OggiPage', () => {
     expect(card.querySelector('.kanji')!.textContent).toBe('内股');
   });
 
+  it('il pulsante del tema apre la scelta Automatico / Chiaro / Scuro e la applica', async () => {
+    const present = jasmine.createSpy('present').and.resolveTo();
+    const create = spyOn(TestBed.inject(ActionSheetController), 'create')
+      .and.resolveTo({ present } as unknown as HTMLIonActionSheetElement);
+    const theme = TestBed.inject(ThemeService);
+    spyOn(theme, 'imposta').and.resolveTo();
+    const el = crea();
+    const btn = el.querySelector('button.tema') as HTMLButtonElement;
+    expect(btn.getAttribute('aria-label')).toBe('Tema: Automatico');
+    btn.click();
+    await fixture.whenStable();
+    const opzioni = create.calls.mostRecent().args[0]!;
+    const bottoni = opzioni.buttons as { text: string; icon?: string; handler?: () => void }[];
+    expect(opzioni.header).toBe('Tema');
+    expect(bottoni.map(b => b.text)).toEqual(['Automatico', 'Chiaro', 'Scuro', 'Annulla']);
+    expect(bottoni[0].icon).toBe('checkmark');
+    expect(present).toHaveBeenCalled();
+    bottoni[2].handler!();
+    expect(theme.imposta).toHaveBeenCalledWith('scuro');
+  });
+
   it('la card del progresso mostra la prossima tecnica da studiare', async () => {
     await progress.setCurrentGrade('kyu-5');
     await progress.toggleStudied('a1');
@@ -65,6 +89,23 @@ describe('OggiPage', () => {
     expect(card.textContent).toContain('Verso la cintura arancione');
     expect(card.textContent).toContain('Prossima: A2');
     expect(card.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('1 tecniche studiate su 2');
+  });
+
+  it('la card del diario invita a registrare, poi mostra l\'ultimo allenamento', async () => {
+    let el = crea();
+    expect(el.querySelector('.diario')!.textContent).toContain('Annota il tuo allenamento');
+    expect(el.querySelector('.diario .vai')!.getAttribute('href')).toBe('/tabs/oggi/allenamento');
+
+    const id = await TestBed.inject(DiarioService).aggiungi({
+      inizio: new Date('2026-12-09T19:00').toISOString(), durataMin: 90, tipo: 'randori', nota: 'Uchi-mata in randori', tecniche: [],
+    });
+    fixture.detectChanges();
+    el = fixture.nativeElement;
+    const card = el.querySelector('.diario')!;
+    expect(card.textContent).toContain('Ultimo allenamento');
+    expect(card.textContent).toContain('Randori · 1 h 30');
+    expect(card.textContent).toContain('Uchi-mata in randori');
+    expect(card.querySelector('.corpo')!.getAttribute('href')).toBe('/tabs/diario/' + id);
   });
 
   it('senza cintura impostata invita a sceglierla', () => {

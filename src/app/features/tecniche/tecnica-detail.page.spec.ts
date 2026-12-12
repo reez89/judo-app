@@ -8,6 +8,7 @@ import { FavoritesService } from '../../core/services/favorites.service';
 import { BeltProgressService } from '../../core/services/belt-progress.service';
 import { StorageService } from '../../core/services/storage.service';
 import { MediaComponent } from '../../shared/media/media.component';
+import { DiarioService } from '../../core/services/diario.service';
 import { Technique } from '../../core/models/technique.model';
 
 const tech: Technique = {
@@ -53,6 +54,14 @@ describe('TecnicaDetailPage', () => {
     expect(page.isStudiata()).toBeFalse();
     await page.toggleStudiata();
     expect(page.isStudiata()).toBeTrue();
+  });
+
+  it('dice quante volte la tecnica è stata provata negli allenamenti', async () => {
+    expect(page.provata()).toBeNull();
+    const diario = TestBed.inject(DiarioService);
+    await diario.aggiungi({ inizio: new Date('2026-12-02T19:00').toISOString(), durataMin: 90, tipo: 'randori', nota: '', tecniche: ['osoto-gari'] });
+    await diario.aggiungi({ inizio: new Date('2026-12-09T19:00').toISOString(), durataMin: 90, tipo: 'randori', nota: '', tecniche: ['osoto-gari'] });
+    expect(page.provata()).toEqual({ volte: 2, ultima: '9 dicembre' });
   });
 
   it('riflette preferiti e studiate caricati dopo l\'apertura della pagina (deep link)', async () => {

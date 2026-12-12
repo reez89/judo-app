@@ -50,6 +50,16 @@
   }
 }
 
+// Tema scuro "Notte indaco": barra di vetro con bordo sottile, sezione attiva in pastello pieno.
+:host-context(.ion-palette-dark) .judo-tabbar {
+  border: 1px solid rgba(255, 255, 255, .06);
+
+  ion-tab-button.tab-selected {
+    background: var(--judo-scelta);
+    --color-selected: var(--judo-on-scelta);
+  }
+}
+
 // Nelle schede di dettaglio la barra scende fuori dallo schermo, come nelle app Apple.
 .judo-tabbar--hidden {
   transform: translateY(calc(100% + 40px));

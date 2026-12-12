@@ -32,6 +32,7 @@ export function ritornoDa(url: string): { href: string; testo: string } {
   const grado = /^\/tabs\/cinture\/([^/]+)\/tecnica\//.exec(path);
   if (grado) return { href: `/tabs/cinture/${grado[1]}`, testo: 'Cinture' };
   if (path.startsWith('/tabs/preferiti/')) return { href: '/tabs/preferiti', testo: 'Preferiti' };
+  if (path.startsWith('/tabs/oggi/')) return { href: '/tabs/oggi', testo: 'Oggi' };
   return { href: '/tabs/tecniche', testo: 'Tecniche' };
 }
 

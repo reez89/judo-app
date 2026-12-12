@@ -120,6 +120,15 @@ ion-list.judo-group ion-item p { font-size: 14px; color: var(--judo-muted); marg
   font: 700 15px var(--ion-font-family); text-decoration: none; cursor: pointer;
 }
 .judo-pill:focus-visible { outline: 2px solid var(--judo-purple); outline-offset: 3px; }
+.judo-pill.grande { width: 100%; height: 54px; border-radius: 27px; font-size: 17px; }
+.judo-pill:disabled { opacity: .45; cursor: default; }
+
+/* Indicatore di pagina del primo avvio */
+.judo-dots {
+  display: flex; gap: 6px;
+  span { width: 6px; height: 6px; border-radius: 3px; background: var(--judo-chevron, #c7c7cc); }
+  span.on { width: 18px; background: var(--judo-ink); }
+}
 
 /* Barra d'azione fluttuante in fondo alle schede */
 .judo-fab-bar {

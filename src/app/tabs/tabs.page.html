@@ -1,5 +1,10 @@
 <ion-tabs>
   <ion-tab-bar slot="bottom" class="judo-tabbar" [class.judo-tabbar--hidden]="hideTabBar()" [attr.aria-hidden]="hideTabBar() ? 'true' : null">
+    <ion-tab-button tab="oggi" href="/tabs/oggi" layout="icon-start">
+      <ion-icon aria-hidden="true" name="sunny-outline"></ion-icon>
+      <ion-label>Oggi</ion-label>
+    </ion-tab-button>
+
     <ion-tab-button tab="tecniche" href="/tabs/tecniche" layout="icon-start">
       <ion-icon aria-hidden="true" name="body-outline"></ion-icon>
       <ion-label>Tecniche</ion-label>

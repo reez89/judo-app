@@ -134,6 +134,9 @@ describe('ritornoDa', () => {
     expect(ritornoDa('/tabs/tecniche/osoto-gari')).toEqual({ href: '/tabs/tecniche', testo: 'Tecniche' });
     expect(ritornoDa('/')).toEqual({ href: '/tabs/tecniche', testo: 'Tecniche' });
   });
+  it('dalla scheda aperta da Oggi torna a Oggi', () => {
+    expect(ritornoDa('/tabs/oggi/uchi-mata')).toEqual({ href: '/tabs/oggi', testo: 'Oggi' });
+  });
   it('ignora query e frammento', () => {
     expect(ritornoDa('/tabs/preferiti/osoto-gari?x=1#y').href).toBe('/tabs/preferiti');
   });

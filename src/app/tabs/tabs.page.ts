@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { bodyOutline, albumsOutline, heartOutline, ribbonOutline } from 'ionicons/icons';
+import { sunnyOutline, bodyOutline, albumsOutline, heartOutline, ribbonOutline } from 'ionicons/icons';
 
 /** Le schede di dettaglio (es. /tabs/tecniche/osoto-gari) nascondono la barra delle sezioni. */
 export function isDetailUrl(url: string): boolean {
@@ -32,6 +32,6 @@ export class TabsPage {
   readonly hideTabBar = computed(() => isDetailUrl(this.url()));
 
   constructor() {
-    addIcons({ 'body-outline': bodyOutline, 'albums-outline': albumsOutline, 'heart-outline': heartOutline, 'ribbon-outline': ribbonOutline });
+    addIcons({ 'sunny-outline': sunnyOutline, 'body-outline': bodyOutline, 'albums-outline': albumsOutline, 'heart-outline': heartOutline, 'ribbon-outline': ribbonOutline });
   }
 }

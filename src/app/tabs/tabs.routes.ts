@@ -1,11 +1,22 @@
 import { Routes } from '@angular/router';
 import { TabsPage } from './tabs.page';
+import { primoAvvioGuard } from '../core/services/primo-avvio.service';
 
 export const routes: Routes = [
   {
     path: 'tabs',
     component: TabsPage,
+    canActivate: [primoAvvioGuard],
     children: [
+      {
+        path: 'oggi',
+        loadComponent: () => import('../features/oggi/oggi.page').then((m) => m.OggiPage),
+      },
+      {
+        path: 'oggi/:id',
+        loadComponent: () =>
+          import('../features/tecniche/tecnica-detail.page').then((m) => m.TecnicaDetailPage),
+      },
       {
         path: 'tecniche',
         loadComponent: () =>
@@ -55,14 +66,14 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: '/tabs/tecniche',
+        redirectTo: '/tabs/oggi',
         pathMatch: 'full',
       },
     ],
   },
   {
     path: '',
-    redirectTo: '/tabs/tecniche',
+    redirectTo: '/tabs/oggi',
     pathMatch: 'full',
   },
 ];

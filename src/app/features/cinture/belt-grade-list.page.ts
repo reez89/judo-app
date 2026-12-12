@@ -92,7 +92,7 @@ import { CINTURA_LABEL, Technique } from '../../core/models/technique.model';
     .of{ font-size:18px; color: var(--judo-lavender-fg); }
     .testo{ font-size:15px; line-height:1.4; color: var(--ion-text-color); }
     .segments{ display:grid; gap:4px; }
-    .segments span{ height:8px; border-radius:4px; background: rgba(255,255,255,.8); }
+    .segments span{ height:8px; border-radius:4px; background: var(--judo-velo-anello); }
     .segments span.on{ background: var(--judo-lavender-strong); }
     .row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:2px; }
     .next{ font-size:14px; }

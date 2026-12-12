@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judo App · Privacy</title>
+<script>
+  var tema = location.hash.slice(1);
+  if (tema === 'chiaro' || tema === 'scuro') document.documentElement.className = tema;
+</script>
+<style>
+  :root { color-scheme: light dark; --testo: #1c1c1e; --muto: #6e6e73; --sfondo: #f2f2f7; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not(.chiaro) { --testo: #f2f0ff; --muto: #9c96bc; --sfondo: #0d0b1a; --card: #1a1630; } }
+  /* Dentro l'app il tema scelto arriva come #chiaro o #scuro */
+  :root.scuro { color-scheme: dark; --testo: #f2f0ff; --muto: #9c96bc; --sfondo: #0d0b1a; --card: #1a1630; }
+  :root.chiaro { color-scheme: light; }
+  body { margin: 0; padding: 20px 16px 40px; background: var(--sfondo); color: var(--testo);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: -.5px; margin: 8px 0 4px; }
+  .data { color: var(--muto); margin: 0 0 16px; font-size: 14px; }
+  section { background: var(--card); border-radius: 20px; padding: 4px 18px; margin: 12px 0; }
+  h2 { font-size: 17px; margin: 14px 0 4px; }
+  p, li { color: var(--testo); }
+  ul { padding-left: 20px; }
+  a { color: #7c5cd6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy</h1>
+  <p class="data">Judo App · aggiornata il 12 dicembre 2026</p>
+
+  <section>
+    <h2>In breve</h2>
+    <p>I tuoi dati restano sul telefono. Judo App non ha un server, non usa account, non contiene pubblicità e non manda i tuoi dati a nessuno.</p>
+  </section>
+
+  <section>
+    <h2>Cosa salva l'app</h2>
+    <ul>
+      <li>La cintura che hai scelto, le tecniche segnate come studiate e i preferiti.</li>
+      <li>Il diario degli allenamenti: data, durata, tipo, intensità, note e tecniche provate.</li>
+    </ul>
+    <p>Tutto è salvato solo nella memoria dell'app sul tuo telefono. Se disinstalli l'app, questi dati vengono cancellati.</p>
+  </section>
+
+  <section>
+    <h2>Health Connect</h2>
+    <p>Se colleghi Health Connect, e solo per i permessi che concedi tu:</p>
+    <ul>
+      <li><strong>Scrittura degli allenamenti:</strong> gli allenamenti che registri vengono salvati in Health Connect come sessioni di arti marziali, con titolo e nota, così compaiono nelle altre app salute del telefono. Se li modifichi o li cancelli nell'app, li aggiorniamo anche lì.</li>
+      <li><strong>Lettura degli allenamenti:</strong> leggiamo le sessioni di arti marziali e di "altro allenamento" degli ultimi 30 giorni, per proporti di aggiungerle al diario. Non aggiungiamo nulla senza la tua conferma.</li>
+      <li><strong>Frequenza cardiaca e calorie:</strong> le leggiamo solo per l'orario di un allenamento che decidi di importare, e le salviamo nel diario.</li>
+    </ul>
+    <p>I dati letti da Health Connect restano sul telefono e non vengono usati per altro, né condivisi con terzi.</p>
+  </section>
+
+  <section>
+    <h2>Come revocare</h2>
+    <p>Puoi togliere i permessi in qualsiasi momento da <em>Impostazioni → Health Connect → Autorizzazioni app → Judo App</em>. Il diario nell'app continua a funzionare senza collegamento.</p>
+  </section>
+
+  <section>
+    <h2>Contatti</h2>
+    <p>Per domande o segnalazioni: <a href="https://github.com/reez89/judo-app/issues">github.com/reez89/judo-app/issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>

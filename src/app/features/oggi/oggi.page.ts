@@ -1,9 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { ActionSheetController, IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { play, arrowForward, shuffle, heart, checkmarkCircle } from 'ionicons/icons';
+import { play, arrowForward, shuffle, heart, checkmarkCircle, add, contrastOutline, sunnyOutline, moonOutline, checkmark } from 'ionicons/icons';
+import { TEMI, Tema, ThemeService } from '../../core/services/theme.service';
 import { ContentService } from '../../core/services/content.service';
 import { BeltProgressService } from '../../core/services/belt-progress.service';
 import { FavoritesService } from '../../core/services/favorites.service';
@@ -11,6 +12,11 @@ import { tecnicaDelGiorno } from '../../core/services/tecnica-del-giorno';
 import { BeltGrade } from '../../core/models/belt-grade.model';
 import { CINTURA_LABEL, Technique } from '../../core/models/technique.model';
 import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
+import { DiarioService } from '../../core/services/diario.service';
+import { Allenamento, TIPO_LABEL } from '../../core/models/allenamento.model';
+import { durataTesto, giornoBreve } from '../diario/diario-formato';
+
+const ICONA_TEMA: Record<Tema, string> = { sistema: 'contrast-outline', chiaro: 'sunny-outline', scuro: 'moon-outline' };
 
 @Component({
   selector: 'app-oggi',
@@ -23,11 +29,15 @@ import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
           <span class="data">{{ data }}</span>
           <h1>Oggi</h1>
         </div>
-        @if (attuale(); as a) {
-          <a [class]="'grado belt-' + a.beltColor" routerLink="/tabs/cinture" [attr.aria-label]="'Cintura ' + label(a).toLowerCase() + ', ' + a.gradeLabel">
-            <span class="belt-stripe" aria-hidden="true"></span>{{ a.gradeLabel }}
-          </a>
-        }
+        <div class="judo-azioni">
+          @if (attuale(); as a) {
+            <a [class]="'grado belt-' + a.beltColor" routerLink="/tabs/cinture" [attr.aria-label]="'Cintura ' + label(a).toLowerCase() + ', ' + a.gradeLabel">
+              <span class="belt-stripe" aria-hidden="true"></span>{{ a.gradeLabel }}
+            </a>
+          }
+          <button type="button" class="judo-tondo tema" [attr.aria-label]="'Tema: ' + temaTesto()" (click)="scegliTema()">
+            <ion-icon [name]="iconaTema()" aria-hidden="true"></ion-icon></button>
+        </div>
       </div>
 
       @if (delGiorno(); as t) {
@@ -72,6 +82,19 @@ import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
         </a>
       }
 
+      <div class="progresso diario">
+        <a class="testi corpo judo-link-piano" [routerLink]="ultimo() ? ['/tabs/diario', ultimo()!.id] : '/tabs/diario'">
+          <span class="verso">{{ ultimo() ? 'Ultimo allenamento' : 'Diario' }}</span>
+          @if (ultimo(); as u) {
+            <span class="prossima">{{ giorno(u.inizio) }} · {{ tipo(u) }} · {{ durata(u.durataMin) }}</span>
+            @if (u.nota) { <span class="nota">{{ u.nota }}</span> }
+          } @else {
+            <span class="prossima">Annota il tuo allenamento</span>
+          }
+        </a>
+        <a class="vai" routerLink="/tabs/oggi/allenamento" aria-label="Registra allenamento"><ion-icon name="add" aria-hidden="true"></ion-icon></a>
+      </div>
+
       <div class="scorciatoie">
         <button type="button" class="scorciatoia ripasso" (click)="ripasso()" [disabled]="studiate() === 0">
           <ion-icon name="shuffle" aria-hidden="true"></ion-icon>
@@ -92,13 +115,12 @@ import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
     h1{ margin:2px 0 0; font-size:34px; font-weight:800; letter-spacing:-.8px; }
     .grado{ height:30px; padding:0 12px 0 8px; border-radius:15px; background: var(--ion-item-background); color: var(--ion-text-color);
       display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; text-decoration:none; }
-    .grado .belt-stripe{ width:24px; height:9px; border-radius:5px; }
 
     .giorno{ position:relative; display:block; height:300px; margin:14px 16px 0; border-radius:28px; overflow:hidden;
       background: var(--belt-bg, var(--judo-peach)); color: var(--ion-text-color); text-decoration:none; }
     .kanji{ position:absolute; right:-14px; top:-18px; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-      font-size:170px; font-weight:700; line-height:1; white-space:nowrap; color: rgba(255,255,255,.6); }
-    .etichetta{ position:absolute; left:18px; top:18px; height:26px; padding:0 10px; border-radius:13px; background: rgba(255,255,255,.75);
+      font-size:170px; font-weight:700; line-height:1; white-space:nowrap; color: var(--judo-velo-kanji); }
+    .etichetta{ position:absolute; left:18px; top:18px; height:26px; padding:0 10px; border-radius:13px; background: var(--judo-velo);
       color: var(--belt-fg); font-size:12px; font-weight:700; display:flex; align-items:center; text-transform:uppercase; letter-spacing:.4px; }
     .play{ position:absolute; right:18px; bottom:18px; width:58px; height:58px; border-radius:29px; background: var(--judo-ink);
       color: var(--judo-on-ink); display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow: 0 10px 22px rgba(0,0,0,.25); }
@@ -108,14 +130,13 @@ import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
     .chips{ margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
     .chips .judo-chip{ height:24px; padding:0 9px; font-size:12px; }
     .judo-chip.nage{ background: var(--judo-mint); color: var(--judo-mint-fg); }
-    .judo-chip.katame{ background: rgba(255,255,255,.75); color: var(--belt-fg); }
-    .judo-chip.video{ background: rgba(255,255,255,.75); color: var(--belt-fg); }
+    .judo-chip.katame, .judo-chip.video{ background: var(--judo-velo); color: var(--belt-fg); }
     .judo-chip.studiata{ background: var(--judo-mint); color: var(--judo-mint-fg); gap:4px; }
 
     .progresso{ display:flex; align-items:center; gap:14px; margin:14px 16px 0; padding:16px; border-radius:24px;
       background: var(--judo-lavender); color: var(--ion-text-color); text-decoration:none; }
     .anello{ flex:none; width:58px; height:58px; border-radius:29px; display:flex; align-items:center; justify-content:center;
-      background: conic-gradient(var(--judo-lavender-strong) calc(var(--perc) * 1%), rgba(255,255,255,.85) 0); }
+      background: conic-gradient(var(--judo-lavender-strong) calc(var(--perc) * 1%), var(--judo-velo-anello) 0); }
     .anello span{ width:44px; height:44px; border-radius:22px; background: var(--judo-lavender); display:flex; align-items:center;
       justify-content:center; font-size:14px; font-weight:800; }
     .testi{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
@@ -124,6 +145,9 @@ import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
     .vai{ flex:none; width:44px; height:44px; border-radius:22px; background: var(--judo-ink); color: var(--judo-on-ink);
       display:flex; align-items:center; justify-content:center; font-size:18px; }
 
+    .progresso.diario{ background: var(--judo-peach); }
+    .diario .verso, .nota{ color: var(--judo-peach-fg); }
+    .nota{ font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .scorciatoie{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 16px 0; }
     .scorciatoia{ height:92px; box-sizing:border-box; padding:14px; border-radius:22px; border:0; text-align:left;
       display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start;
@@ -134,14 +158,17 @@ import { kanjiDaDidascalia } from '../tecniche/tecnica-detail.page';
     .scorciatoia:disabled{ cursor:default; opacity:.7; }
     .ripasso{ background: var(--judo-mint); color: var(--judo-mint-fg); }
     .preferiti{ background: var(--judo-rose); color: var(--judo-red); }
-    .giorno:focus-visible, .vai:focus-visible, .scorciatoia:focus-visible, .grado:focus-visible{ outline:2px solid var(--judo-purple); outline-offset:3px; }
+    a:focus-visible, button:focus-visible{ outline:2px solid var(--judo-purple); outline-offset:3px; }
   `]
 })
 export class OggiPage {
   private content = inject(ContentService);
   protected progress = inject(BeltProgressService);
   private favorites = inject(FavoritesService);
+  private diario = inject(DiarioService);
   private router = inject(Router);
+  private theme = inject(ThemeService);
+  private fogli = inject(ActionSheetController);
 
   readonly data = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 
@@ -149,7 +176,30 @@ export class OggiPage {
   private grades = toSignal(this.content.getBeltGrades(), { initialValue: [] as BeltGrade[] });
 
   constructor() {
-    addIcons({ play, 'arrow-forward': arrowForward, shuffle, heart, 'checkmark-circle': checkmarkCircle });
+    addIcons({
+      play, 'arrow-forward': arrowForward, shuffle, heart, 'checkmark-circle': checkmarkCircle, add,
+      'contrast-outline': contrastOutline, 'sunny-outline': sunnyOutline, 'moon-outline': moonOutline, checkmark,
+    });
+  }
+
+  readonly temaTesto = computed(() => TEMI.find(t => t.valore === this.theme.tema())!.testo);
+  readonly iconaTema = computed(() => ICONA_TEMA[this.theme.tema()]);
+
+  /** Foglio dal basso con Automatico / Chiaro / Scuro; la scelta attuale ha la spunta. */
+  async scegliTema(): Promise<void> {
+    const foglio = await this.fogli.create({
+      header: 'Tema',
+      subHeader: 'Automatico segue le impostazioni del telefono',
+      buttons: [
+        ...TEMI.map(t => ({
+          text: t.testo,
+          icon: t.valore === this.theme.tema() ? 'checkmark' : undefined,
+          handler: () => { this.theme.imposta(t.valore); },
+        })),
+        { text: 'Annulla', role: 'cancel' },
+      ],
+    });
+    await foglio.present();
   }
 
   readonly attuale = computed(() => this.grades().find(g => g.id === this.progress.currentGradeId()));
@@ -178,6 +228,11 @@ export class OggiPage {
 
   readonly studiate = computed(() => this.progress.studiedTechniqueIds().length);
   readonly preferiti = computed(() => this.favorites.favorites().length);
+  readonly ultimo = computed(() => this.diario.voci()[0]);
+
+  giorno(iso: string): string { return giornoBreve(iso); }
+  tipo(a: Allenamento): string { return TIPO_LABEL[a.tipo]; }
+  durata(min: number): string { return durataTesto(min); }
 
   label(g: BeltGrade): string {
     return CINTURA_LABEL[g.beltColor] ?? g.beltColor;

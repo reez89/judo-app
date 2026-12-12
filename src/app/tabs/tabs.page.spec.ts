@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { TabsPage, isDetailUrl } from './tabs.page';
+import { routes } from './tabs.routes';
 
 describe('TabsPage', () => {
   let component: TabsPage;
@@ -26,6 +27,20 @@ describe('TabsPage', () => {
 
   it('mostra la barra delle sezioni fuori dalle schede di dettaglio', () => {
     expect(component.hideTabBar()).toBeFalse();
+  });
+});
+
+describe('routes delle sezioni', () => {
+  it("ogni percorso fisso viene prima del percorso con l'id che lo coprirebbe", () => {
+    const paths = (routes[0].children ?? []).map(r => r.path ?? '');
+    paths.forEach((p, i) => {
+      const parti = p.split('/');
+      paths.slice(i + 1).forEach(dopo => {
+        const d = dopo.split('/');
+        const coperto = d.length === parti.length && parti.every((s, k) => s.startsWith(':') || s === d[k]);
+        expect(coperto).withContext(`'${dopo}' è dopo '${p}', che lo copre`).toBeFalse();
+      });
+    });
   });
 });
 

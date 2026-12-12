@@ -1,12 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonContent, IonButtons, IonBackButton,
   IonButton, IonIcon
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { heart, heartOutline, checkmark } from 'ionicons/icons';
+import { heart, heartOutline, checkmark, journalOutline, chevronForward } from 'ionicons/icons';
 import { ContentService } from '../../core/services/content.service';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { BeltProgressService } from '../../core/services/belt-progress.service';
@@ -14,6 +14,8 @@ import { MediaComponent } from '../../shared/media/media.component';
 import { CategoryChipComponent } from '../../shared/category-chip/category-chip.component';
 import { BeltBadgeComponent } from '../../shared/belt-badge/belt-badge.component';
 import { Technique } from '../../core/models/technique.model';
+import { DiarioService } from '../../core/services/diario.service';
+import { giornoLungo } from '../diario/diario-formato';
 
 /** Le didascalie dei video Kodokan iniziano col nome in kanji ("大外刈 / O-soto-gari"). */
 export function kanjiDaDidascalia(t: Technique | undefined): string {
@@ -43,7 +45,7 @@ const TINTE_PASSI =['passo-lavanda', 'passo-menta', 'passo-pesca'];
   standalone: true,
   imports: [
     IonHeader, IonToolbar, IonContent, IonButtons, IonBackButton,
-    IonButton, IonIcon, MediaComponent, CategoryChipComponent, BeltBadgeComponent
+    IonButton, IonIcon, MediaComponent, CategoryChipComponent, BeltBadgeComponent, RouterLink
   ],
   template: `
     <ion-header [translucent]="true"><ion-toolbar>
@@ -80,6 +82,14 @@ const TINTE_PASSI =['passo-lavanda', 'passo-menta', 'passo-pesca'];
           </ol>
         }
 
+        @if (provata(); as p) {
+          <a class="provata" routerLink="/tabs/diario" [queryParams]="{ tecnica: t.id }">
+            <span class="icona" aria-hidden="true"><ion-icon name="journal-outline"></ion-icon></span>
+            <span>Provata in {{ p.volte }} {{ p.volte === 1 ? 'allenamento' : 'allenamenti' }} · ultima volta il {{ p.ultima }}</span>
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </a>
+        }
+
         <div slot="fixed" class="judo-fab-bar">
           <button type="button" class="judo-pill studiata-btn"
             [attr.aria-pressed]="isStudiata() ? 'true' : 'false'"
@@ -111,6 +121,12 @@ const TINTE_PASSI =['passo-lavanda', 'passo-menta', 'passo-pesca'];
     .check{ width:26px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center;
       background: var(--judo-mint); color: var(--judo-mint-fg); font-size:16px; }
     .check.on{ background: var(--judo-green); color: #fff; }
+    .provata{ display:flex; align-items:center; gap:12px; margin:18px 0 0; padding:12px 14px; border-radius:20px;
+      background: var(--judo-surface); color: var(--ion-text-color); text-decoration:none; font-size:15px; font-weight:500; }
+    .provata > span:nth-child(2){ flex:1; }
+    .provata .icona{ display:flex; flex:none; width:36px; height:36px; border-radius:12px; align-items:center; justify-content:center;
+      background: var(--judo-peach); color: var(--judo-peach-fg); font-size:18px; }
+    .provata > ion-icon{ color: var(--judo-chevron); }
   `]
 })
 export class TecnicaDetailPage {
@@ -118,11 +134,12 @@ export class TecnicaDetailPage {
   private content = inject(ContentService);
   private favorites = inject(FavoritesService);
   private progress = inject(BeltProgressService);
+  private diario = inject(DiarioService);
   private id = this.route.snapshot.paramMap.get('id') ?? '';
   readonly indietro = ritornoDa(inject(Router).url);
 
   constructor() {
-    addIcons({ heart, 'heart-outline': heartOutline, checkmark });
+    addIcons({ heart, 'heart-outline': heartOutline, checkmark, 'journal-outline': journalOutline, 'chevron-forward': chevronForward });
   }
 
   tecnica = toSignal(this.content.getTechnique(this.id), { initialValue: undefined });
@@ -131,6 +148,11 @@ export class TecnicaDetailPage {
   // dopo l'apertura della pagina (deep link, refresh, avvio a freddo).
   isFav = computed(() => this.favorites.favorites().includes(this.id));
   isStudiata = computed(() => this.progress.studiedTechniqueIds().includes(this.id));
+  /** Quante volte compare nel diario; null se mai provata. */
+  provata = computed(() => {
+    const s = this.diario.statisticheTecnica(this.id);
+    return s.volte && s.ultima ? { volte: s.volte, ultima: giornoLungo(s.ultima) } : null;
+  });
 
   tinta(i: number): string {
     return TINTE_PASSI[i % TINTE_PASSI.length];
